@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { FuelProvider } from './hooks/useFuelContext.jsx'
 import { ThemeProvider } from './hooks/useTheme.jsx'
+import { UIStyleProvider } from './hooks/useUIStyle.jsx'
 import './index.css'
 import './i18n'
 import App from './App.jsx'
@@ -10,11 +11,13 @@ import App from './App.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
-      <FuelProvider>
-        <HashRouter>
-          <App />
-        </HashRouter>
-      </FuelProvider>
+      <UIStyleProvider>
+        <FuelProvider>
+          <HashRouter>
+            <App />
+          </HashRouter>
+        </FuelProvider>
+      </UIStyleProvider>
     </ThemeProvider>
   </StrictMode>,
 )

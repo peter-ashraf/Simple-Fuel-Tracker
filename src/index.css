@@ -300,3 +300,176 @@
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
   }
 }
+
+/* ============================================================================
+   LIQUID TELEMETRY DESIGN SYSTEM (OPT-IN VIA html[data-ui-style="liquid"])
+   ============================================================================ */
+@keyframes auroraDriftA {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(28px, -18px) scale(1.08); }
+  66% { transform: translate(-20px, 16px) scale(0.96); }
+}
+
+@keyframes auroraDriftB {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(-28px, -22px) scale(1.1); }
+}
+
+@keyframes shimmerSlide {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.aurora-a { animation: auroraDriftA 14s ease-in-out infinite; }
+.aurora-b { animation: auroraDriftB 17s ease-in-out infinite; }
+
+.lg-surface {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 58%, rgba(236, 253, 245, 0.72) 100%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.96), 0 14px 28px -14px rgba(15, 23, 42, 0.12);
+}
+
+.dark .lg-surface {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(16, 185, 129, 0.06) 100%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.38), inset 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 34px -14px rgba(0, 0, 0, 0.68);
+}
+
+html[data-ui-style="liquid"] .sft-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 58%, rgba(236, 253, 245, 0.72) 100%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.96), 0 14px 28px -14px rgba(15, 23, 42, 0.12);
+}
+
+html.dark[data-ui-style="liquid"] .sft-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(16, 185, 129, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.38), inset 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 34px -14px rgba(0, 0, 0, 0.68);
+}
+
+html[data-ui-style="liquid"] body {
+  background-color: #f4f7f9;
+}
+
+html.dark[data-ui-style="liquid"] body {
+  background-color: #05090f;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-surface,
+  html[data-ui-style="liquid"] .sft-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #ffffff;
+  }
+  .dark .lg-surface,
+  html.dark[data-ui-style="liquid"] .sft-card {
+    background: #0d1624;
+  }
+}
+
+/* Continuous Wall-Clock Aurora Conic Beam */
+.aurora-beam-wrap {
+  position: relative;
+  border-radius: 24px;
+  padding: 1.5px;
+  overflow: hidden;
+}
+
+.aurora-beam-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from var(--aurora-angle, 0deg), #10b981, #06b6d4, #38bdf8, #34d399, #10b981);
+  pointer-events: none;
+}
+
+.aurora-beam-inner {
+  position: relative;
+  border-radius: 22.5px;
+  z-index: 1;
+}
+
+/* Showroom Stage */
+.showroom-stage {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 84%, rgba(16, 185, 129, 0.18) 0%, rgba(6, 182, 212, 0.12) 45%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(207, 250, 254, 0.35) 100%);
+}
+
+.dark .showroom-stage {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 84%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.12) 45%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(6, 182, 212, 0.05) 100%);
+}
+
+/* Tactile 3D Keypad Keys */
+.tactile-key {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f6 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+}
+
+.tactile-key:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+.dark .tactile-key {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.dark .tactile-key:active {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.cta-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cta-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  animation: shimmerSlide 3.2s linear infinite;
+  pointer-events: none;
+}
+
+.cta-shimmer:active {
+  transform: scale(0.97);
+}
+
+input.hud-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input.hud-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid #10b981;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}

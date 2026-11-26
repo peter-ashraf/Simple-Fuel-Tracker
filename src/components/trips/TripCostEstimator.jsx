@@ -27,6 +27,7 @@ import {
 } from "../../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useUIStyle } from "../../hooks/useUIStyle";
 
 const getConfidenceColor = (confidence) => {
   switch (confidence) {
@@ -175,6 +176,7 @@ export default function TripCostEstimator() {
   } = useFuel();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const isRtl = i18n.language.startsWith("ar");
 
   const [tripDistance, setTripDistance] = useState("");
@@ -243,7 +245,7 @@ export default function TripCostEstimator() {
 
   return (
     <>
-      {createPortal(
+      {!isLiquid && createPortal(
         <div className="fixed-button-container-no-nav">
           <div className="max-w-lg mx-auto flex gap-3">
             <button
@@ -267,7 +269,7 @@ export default function TripCostEstimator() {
         document.body,
       )}
 
-      <PageWrapper className="space-y-6 pb-32">
+      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-32")}>
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             {t("trip_estimator")}
@@ -501,6 +503,28 @@ export default function TripCostEstimator() {
           <Card>
             <EstimateDetails data={estimate} t={t} cn={cn} />
           </Card>
+        )}
+
+        {isLiquid && (
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="lg-surface flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98]"
+            >
+              <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
+              <span>{t("back")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => estimate && addTripEstimate(estimate)}
+              disabled={!estimate}
+              className="cta-shimmer flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50"
+            >
+              <Check weight="bold" className="h-4 w-4" />
+              <span>{t("save")}</span>
+            </button>
+          </div>
         )}
 
         <section className="pt-2">

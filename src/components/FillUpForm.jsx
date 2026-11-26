@@ -13,8 +13,15 @@ import { useNavigate } from 'react-router-dom';
 import { DateInput } from './DateInput';
 import { useTranslation } from 'react-i18next';
 import { calculateTripMetrics } from '../utils/calculations';
+import { useUIStyle } from '../hooks/useUIStyle';
+import LiquidFillUpSheet from './LiquidFillUpSheet';
 
 export default function FillUpForm() {
+  const { isLiquid } = useUIStyle();
+  return isLiquid ? <LiquidFillUpSheet /> : <ClassicFillUpForm />;
+}
+
+function ClassicFillUpForm() {
   const { fuelPrices, addFillUp, activeVehicleFillUps, addMaintenanceEntry, maintenanceEntries, activeVehicle, getCategoryById } = useFuel();
   const navigate = useNavigate();
   const buttonContainerRef = useRef(null);

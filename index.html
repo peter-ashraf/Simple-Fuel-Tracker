@@ -12,13 +12,16 @@
     />
     <meta name="theme-color" id="theme-color-meta" content="#f8fafc" />
     <script>
-      // Set the theme before first paint: iOS takes the status bar colour from theme-color and the page background at launch.
+      // Set the theme and UI surface background before first paint for iOS status bar parity.
       try {
         var t = JSON.parse(localStorage.getItem('fueltracker-theme') || '"system"');
+        var ui = JSON.parse(localStorage.getItem('fueltracker-ui-style-v1') || '"classic"');
         var d = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var bg = ui === 'liquid' ? (d ? '#05090f' : '#f4f7f9') : (d ? '#000000' : '#f8fafc');
         document.documentElement.classList.add(d ? 'dark' : 'light');
-        document.documentElement.style.backgroundColor = d ? '#000000' : '#f8fafc';
-        document.getElementById('theme-color-meta').setAttribute('content', d ? '#000000' : '#f8fafc');
+        document.documentElement.dataset.uiStyle = ui === 'liquid' ? 'liquid' : 'classic';
+        document.documentElement.style.backgroundColor = bg;
+        document.getElementById('theme-color-meta').setAttribute('content', bg);
       } catch (e) {}
     </script>
     <meta name="mobile-web-app-capable" content="yes" />

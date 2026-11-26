@@ -33,6 +33,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm install
+      - name: Setup background-removal assets
+        run: npm run setup:bg-removal --if-present
       - name: Build
         run: npm run build
         env:

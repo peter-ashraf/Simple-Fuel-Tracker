@@ -8,13 +8,26 @@ export function ThemeProvider({ children }) {
 
   // Update theme-color meta tag for PWA and iOS status bar
   const updateThemeColorMeta = (isDark) => {
+    let uiStyle = 'classic';
+    try {
+      uiStyle = JSON.parse(localStorage.getItem('fueltracker-ui-style-v1') || '"classic"');
+    } catch {
+      uiStyle = 'classic';
+    }
+    const bgColor =
+      uiStyle === 'liquid'
+        ? isDark
+          ? '#05090f'
+          : '#f4f7f9'
+        : isDark
+          ? '#000000'
+          : '#f8fafc';
     const metaThemeColor = document.getElementById('theme-color-meta');
     if (metaThemeColor) {
-      // Use actual CSS background colors: slate-50 (#f8fafc) for light, black (#000000) for dark
-      metaThemeColor.setAttribute('content', isDark ? '#000000' : '#f8fafc');
+      metaThemeColor.setAttribute('content', bgColor);
     }
     // iOS also samples the page background for the status bar strip
-    document.documentElement.style.backgroundColor = isDark ? '#000000' : '#f8fafc';
+    document.documentElement.style.backgroundColor = bgColor;
   };
 
   useEffect(() => {

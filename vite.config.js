@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
       }),
       !shouldAnalyze && VitePWA({
         registerType: 'prompt',
-        includeAssets: ['icon.png', 'favicon.svg'],
+        includeAssets: ['icon.png', 'favicon.svg', 'vehicle-images/vehicle-hero-default.png'],
         manifest: {
           name: 'Fuel Tracker',
           short_name: 'FuelTrack',
@@ -71,8 +71,29 @@ export default defineConfig(({ mode }) => {
           ]
         },
         workbox: {
+          cleanupOutdatedCaches: true,
+          maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          globIgnores: ['**/background-removal/**'],
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/ort\..*\.(?:js|mjs|wasm)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'sft-onnxruntime-cache',
+                expiration: { maxEntries: 24, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] }
+              }
+            },
+            {
+              urlPattern: /\/background-removal\/.+/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'sft-background-removal-cache',
+                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] }
+              }
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

@@ -1,11 +1,16 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Card } from "./ui";
-import { Sparkle, TrendUp, TrendDown, Warning, Info, X, ArrowRight, Drop, Gauge, CurrencyDollar, ChartLine, Wrench } from "@phosphor-icons/react";
+import { Sparkle, TrendUp, TrendDown, Warning, X, ArrowRight, Drop, Gauge, CurrencyDollar, ChartLine, Wrench } from "@phosphor-icons/react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useFuel } from "../hooks/useFuelContext";
+import { useUIStyle } from "../hooks/useUIStyle";
 
 export default function ProactiveAlerts() {
+  const { t } = useTranslation();
+  const currency = t("currency") || "EGP";
+  const { isLiquid } = useUIStyle();
   const [dashboardInsightsEnabled] = useLocalStorage(
     "fueltracker-ai-dashboard-insights-enabled-v1",
     true,
@@ -134,7 +139,7 @@ export default function ProactiveAlerts() {
             type: 'warning',
             icon: TrendUp,
             title: 'High Fuel Costs',
-            message: `Your average fill-up cost is ₹${avgCost.toFixed(0)}. Consider comparing fuel prices.`,
+            message: `Your average fill-up cost is ${avgCost.toFixed(0)} ${currency}. Consider comparing fuel prices.`,
             action: 'View cost analysis',
             category: 'averageCost'
           });
@@ -144,7 +149,7 @@ export default function ProactiveAlerts() {
             type: 'info',
             icon: CurrencyDollar,
             title: 'Cost Summary',
-            message: `Your average fill-up cost is ₹${avgCost.toFixed(0)}.`,
+            message: `Your average fill-up cost is ${avgCost.toFixed(0)} ${currency}.`,
             action: 'View cost analysis',
             category: 'averageCost'
           });
@@ -184,7 +189,7 @@ export default function ProactiveAlerts() {
             type: 'info',
             icon: ChartLine,
             title: 'Price Stable',
-            message: `Fuel prices have remained stable at ₹${newestPrice.toFixed(2)} per liter.`,
+            message: `Fuel prices have remained stable at ${newestPrice.toFixed(2)} ${currency} per liter.`,
             action: 'View price history',
             category: 'priceTrends'
           });
@@ -252,7 +257,7 @@ export default function ProactiveAlerts() {
     };
 
     generateAlerts();
-  }, [dashboardInsightsEnabled, insightPreferences, activeVehicleFillUps, maintenanceEntries, dismissedAlerts]);
+  }, [dashboardInsightsEnabled, insightPreferences, activeVehicleFillUps, maintenanceEntries, dismissedAlerts, currency]);
 
   const handleDismiss = (alertId) => {
     setDismissedAlerts(prev => [...prev, alertId]);
@@ -278,6 +283,107 @@ export default function ProactiveAlerts() {
 
   if (!dashboardInsightsEnabled || alerts.length === 0) {
     return null;
+  }
+
+  if (isLiquid) {
+    return (
+      <div className="aurora-beam-wrap shadow-lg">
+        <div className="aurora-beam-inner bg-white/95 p-4 dark:bg-[#081018]">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="flex items-center gap-2 text-start"
+            >
+              <Sparkle weight="fill" className="h-4 w-4 text-cyan-400" />
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                {t("aurora_ai_brief")} ({alerts.length})
+              </span>
+              <ArrowRight
+                weight="bold"
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isExpanded ? "rotate-90" : ""}`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-ai-copilot"))}
+              className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 transition-transform active:scale-95 dark:text-emerald-400"
+            >
+              {t("open_copilot")}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="mt-2 block w-full text-start text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200"
+          >
+            {alerts[0]?.message}
+          </button>
+
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${isExpanded ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+          >
+            <div className="overflow-hidden">
+              <div className="space-y-2.5 pt-1">
+                {alerts.map((alert) => {
+                  const Icon = alert.icon;
+                  return (
+                    <div
+                      key={alert.id}
+                      className="rounded-2xl border border-emerald-500/15 bg-slate-50/80 px-3.5 py-2.5 dark:bg-white/[0.04]"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <Icon
+                          weight="duotone"
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${
+                            alert.type === "warning"
+                              ? "text-amber-500"
+                              : alert.type === "success"
+                                ? "text-emerald-500"
+                                : "text-cyan-500"
+                          }`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white">
+                              {alert.title}
+                            </p>
+                            {alert.type !== "info" && (
+                              <button
+                                type="button"
+                                onClick={() => handleDismiss(alert.id)}
+                                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                              >
+                                <X weight="duotone" className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                            {alert.message}
+                          </p>
+                          {alert.action && (
+                            <button
+                              type="button"
+                              onClick={() => handleAction(alert)}
+                              className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400"
+                            >
+                              <span>{alert.action}</span>
+                              <ArrowRight weight="bold" className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

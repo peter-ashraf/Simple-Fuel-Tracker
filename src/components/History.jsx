@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFuel } from "../hooks/useFuelContext";
+import { useUIStyle } from "../hooks/useUIStyle";
 import { PageWrapper, ConfirmModal, cn } from "./ui";
 import HistoryCard from "./HistoryCard";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,7 @@ export default function History() {
     updateFillUp,
   } = useFuel();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
@@ -144,7 +146,13 @@ export default function History() {
   };
 
   return (
-    <PageWrapper className="max-h-[calc(100vh-8rem)] overflow-y-auto no-scrollbar">
+    <PageWrapper
+      className={
+        isLiquid
+          ? "pb-6"
+          : "max-h-[calc(100vh-8rem)] overflow-y-auto no-scrollbar"
+      }
+    >
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           {t("history")}

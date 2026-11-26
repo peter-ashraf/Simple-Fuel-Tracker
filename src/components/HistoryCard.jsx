@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Trash, GasPump, CalendarBlank, MapPin, FloppyDisk, X, CheckSquare, Square } from '@phosphor-icons/react';
+import { Trash, MapPin, Pencil } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import { calculateTripMetrics } from '../utils/calculations';
 import { ConfirmModal, Input, Label, FuelGaugeSlider, cn } from './ui';
 import { formatTo2Decimals } from '../utils/formatting';
 import { calculateEfficiencyThresholds, getEfficiencyTextClass } from '../utils/efficiencyThresholds';
+import { useUIStyle } from '../hooks/useUIStyle';
 import './HistoryCard.css';
 import { useTranslation } from 'react-i18next';
 
 export default function HistoryCard({ fill, index, fillUps, onDelete, onUpdate }) {
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isInlineEditing, setIsInlineEditing] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const isRtl = i18n.language.startsWith('ar');
 
@@ -54,6 +57,7 @@ export default function HistoryCard({ fill, index, fillUps, onDelete, onUpdate }
       isPartialFill: showPartialSlider
     });
     setIsFlipped(false);
+    setIsInlineEditing(false);
   };
 
   const handleCancel = () => {
@@ -68,7 +72,230 @@ export default function HistoryCard({ fill, index, fillUps, onDelete, onUpdate }
       tankLevelAfter: fill.tankLevelAfter !== undefined ? fill.tankLevelAfter : 100
     });
     setIsFlipped(false);
+    setIsInlineEditing(false);
   };
+
+  if (isLiquid) {
+    return (
+      <div className="lg-surface rounded-3xl p-4 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                {format(new Date(fill.timestamp), "MMM d, yyyy")}
+              </p>
+              <span className="rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                P{fill.fuelType || "92"}
+              </span>
+            </div>
+            {fill.station && (
+              <p className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <MapPin weight="fill" className="h-3 w-3 text-emerald-500" />
+                <span className="truncate">{fill.station}</span>
+              </p>
+            )}
+            <p className="text-[11px] font-semibold text-slate-500">
+              {fill.odometer.toLocaleString()} {t("unit_km_h").replace("/h", "")}
+            </p>
+          </div>
+
+          <div className="flex items-start gap-2">
+            <div className="text-end">
+              <p className="text-lg font-black tabular-nums text-slate-900 dark:text-white">
+                {formatTo2Decimals(Number(tripCost)).toFixed(2)}{" "}
+                <span className="text-[10px] font-bold uppercase text-slate-400">
+                  {t("currency")}
+                </span>
+              </p>
+              <p className="text-[10px] font-bold text-slate-500">
+                {fill.liters} {t("liters_abbr")} @ {fill.pricePerLiter}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsInlineEditing((prev) => !prev)}
+              aria-label={t("edit")}
+              className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-xl border transition-colors",
+                isInlineEditing
+                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  : "border-slate-200 bg-white/70 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300",
+              )}
+            >
+              <Pencil weight="duotone" className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-900/[0.03] p-3 text-center dark:bg-white/[0.03]">
+          <div>
+            <p className="text-[9px] font-black uppercase tracking-wider text-slate-400">
+              {t("distance")}
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white">
+              {index === 0 ? t("untracked") : tripDistance !== "-" ? `${tripDistance} ${isRtl ? "كم" : ""}` : "-"}
+            </p>
+          </div>
+          <div className="border-x border-slate-200 dark:border-white/10">
+            <p className="text-[9px] font-black uppercase tracking-wider text-slate-400">
+              {t("avg_km_l_short")}
+            </p>
+            <p className={cn("mt-0.5 text-xs font-black", getEfficiencyTextClass(kmPerLiterRaw, efficiencyThresholds))}>
+              {index === 0 ? t("untracked") : kmPerLiter}
+            </p>
+          </div>
+          <div>
+            <p className="text-[9px] font-black uppercase tracking-wider text-slate-400">
+              {t("l_100km_short")}
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white">
+              {index === 0 ? t("untracked") : litersPer100km}
+            </p>
+          </div>
+        </div>
+
+        {fill.notes && !isInlineEditing && (
+          <p className="rounded-xl bg-slate-900/[0.03] px-3 py-2 text-xs italic text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+            &ldquo;{fill.notes}&rdquo;
+          </p>
+        )}
+
+        {isInlineEditing && (
+          <div className="space-y-3 border-t border-slate-900/10 pt-3 dark:border-white/10">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <Label className="text-[10px]">{t("date")}</Label>
+                <Input
+                  type="date"
+                  value={editForm.date}
+                  onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-[10px]">{t("odometer")}</Label>
+                <Input
+                  type="number"
+                  value={editForm.odometer}
+                  onChange={(e) => setEditForm({ ...editForm, odometer: e.target.value })}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-[10px]">{t("liters")}</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={editForm.liters}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value) || 0;
+                    setEditForm({
+                      ...editForm,
+                      liters: e.target.value,
+                      totalCost: (val * (fill.pricePerLiter || 1)).toFixed(2),
+                    });
+                  }}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-[10px]">{t("total_spent")}</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={editForm.totalCost}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value) || 0;
+                    setEditForm({
+                      ...editForm,
+                      totalCost: e.target.value,
+                      liters: (val / (fill.pricePerLiter || 1)).toFixed(2),
+                    });
+                  }}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-[10px]">{t("station")}</Label>
+                <Input
+                  type="text"
+                  value={editForm.station}
+                  onChange={(e) => setEditForm({ ...editForm, station: e.target.value })}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-[10px]">{t("notes")}</Label>
+                <Input
+                  type="text"
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                  className="px-2.5 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPartialSlider(!showPartialSlider)}
+                className={cn(
+                  "rounded-xl px-3 py-1.5 text-[11px] font-bold transition-colors",
+                  showPartialSlider
+                    ? "bg-amber-500/15 text-amber-500"
+                    : "bg-slate-200/70 text-slate-600 dark:bg-white/10 dark:text-slate-300",
+                )}
+              >
+                {showPartialSlider ? t("no_not_partial") : t("was_it_partial")}
+              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDeleteModal(true)}
+                  className="rounded-xl bg-red-500/15 px-3 py-1.5 text-xs font-bold text-red-500"
+                >
+                  {t("delete")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 dark:bg-white/10 dark:text-slate-300"
+                >
+                  {t("cancel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white"
+                >
+                  {t("save")}
+                </button>
+              </div>
+            </div>
+
+            {showPartialSlider && (
+              <div className="rounded-2xl bg-slate-100 p-3 dark:bg-white/[0.04]">
+                <FuelGaugeSlider
+                  value={editForm.tankLevelAfter}
+                  onChange={(val) => setEditForm({ ...editForm, tankLevelAfter: val })}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        <ConfirmModal
+          isOpen={deleteModal}
+          onClose={() => setDeleteModal(false)}
+          onConfirm={() => onDelete(fill.id)}
+          title={t("delete")}
+          message={t("delete") + "?"}
+          confirmText={t("delete")}
+          variant="danger"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={`flip-card ${isFlipped ? 'flipped' : ''} ${isRtl ? 'rtl' : ''}`}>

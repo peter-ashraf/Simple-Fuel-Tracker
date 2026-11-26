@@ -36,3 +36,4 @@ tmp_*.js
 *.sw?
 
 .env
+public/background-removal/

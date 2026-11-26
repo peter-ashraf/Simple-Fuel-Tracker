@@ -24,6 +24,7 @@ import { useCallback, useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatEfficiency2Dec } from '../utils/formatting';
 import { calculateEfficiencyThresholds } from '../utils/efficiencyThresholds';
+import { useUIStyle } from '../hooks/useUIStyle';
 import { useTranslation } from 'react-i18next';
 import chartjsPluginAnnotation from 'chartjs-plugin-annotation';
 
@@ -125,6 +126,7 @@ export default function Analytics() {
   } = useFuel();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const isRtl = i18n.language.startsWith('ar');
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
   const [activeGraphIndex, setActiveGraphIndex] = useState(0);
@@ -608,7 +610,7 @@ export default function Analytics() {
 
         {selectedData && (
           <div className="grid grid-cols-2 gap-3">
-             <div className="col-span-2 relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2rem] p-6 text-white shadow-xl">
+             <div className={cn("col-span-2 relative overflow-hidden rounded-[2rem] p-6 text-white shadow-xl bg-gradient-to-br", isLiquid ? "from-emerald-500 to-cyan-600" : "from-emerald-500 to-teal-600")}>
                 <div className="relative z-10">
                    <p className="text-[10px] font-bold uppercase opacity-80 mb-1">{selectedData.monthLabel} {t('spend')}</p>
                    <div className="flex items-baseline gap-2">

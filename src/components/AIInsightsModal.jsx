@@ -11,6 +11,7 @@ import {
 } from "../utils/aiDataPrep";
 import { useTranslation } from "react-i18next";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useUIStyle } from "../hooks/useUIStyle";
 import ChatUI from "./ui/ChatUI";
 import { parseQuery } from "../utils/queryParser";
 import { executeQuery } from "../services/queryExecutor";
@@ -40,6 +41,7 @@ const MODES = [
 export default function AIInsightsModal() {
   const { stats, activeVehicleFillUps, activeVehicle } = useFuel();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [floatingEnabled] = useLocalStorage(
     "fueltracker-ai-floating-buttons-enabled-v1",
     true,
@@ -144,6 +146,17 @@ export default function AIInsightsModal() {
     setError("");
     // Don't clear messages here - let the mode selection handle it
   };
+
+  useEffect(() => {
+    const onOpenCopilot = () => {
+      setIsOpen(true);
+      setSelectedMode("chat");
+      setResultText("");
+      setError("");
+    };
+    window.addEventListener("open-ai-copilot", onOpenCopilot);
+    return () => window.removeEventListener("open-ai-copilot", onOpenCopilot);
+  }, []);
 
   const handleClose = () => {
     // Save current conversation before closing
@@ -331,14 +344,19 @@ export default function AIInsightsModal() {
           <button
             type="button"
             onClick={handleOpen}
-            className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+            className={cn(
+              "group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900",
+              isLiquid
+                ? "bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 shadow-cyan-500/35 hover:shadow-cyan-500/50 focus:ring-cyan-300"
+                : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/50 focus:ring-purple-300",
+            )}
           >
             {/* Pulsing glow effect */}
-            <span className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 opacity-75 animate-ping" />
-            <span className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 opacity-50 blur-md group-hover:opacity-75 transition-opacity duration-300" />
+            <span className={cn("absolute inset-0 rounded-full opacity-75 animate-ping", isLiquid ? "bg-gradient-to-br from-emerald-500 to-cyan-500" : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600")} />
+            <span className={cn("absolute inset-0 rounded-full opacity-50 blur-md group-hover:opacity-75 transition-opacity duration-300", isLiquid ? "bg-gradient-to-br from-emerald-500 to-cyan-500" : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600")} />
             
             {/* Inner glow */}
-            <span className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-400/20 to-indigo-400/20 blur-sm" />
+            <span className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-cyan-400/20 blur-sm" />
             
             {/* Icon */}
             <Brain weight="fill" className="w-7 h-7 relative z-10" />
@@ -355,7 +373,12 @@ export default function AIInsightsModal() {
               setSelectedMode('chat');
               setAutoStartMic(true);
             }}
-            className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-lg shadow-red-500/30 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-red-500/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+            className={cn(
+              "group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900",
+              isLiquid
+                ? "bg-gradient-to-br from-cyan-500 to-sky-600 shadow-cyan-500/35 hover:shadow-cyan-500/50 focus:ring-cyan-300"
+                : "bg-gradient-to-br from-rose-500 to-red-600 shadow-red-500/30 hover:shadow-red-500/50 focus:ring-red-300",
+            )}
           >
             <Microphone weight="fill" className="w-6 h-6 relative z-10" />
             <span className="absolute right-full mr-3 px-3 py-1.5 bg-slate-900 dark:bg-slate-700 text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">

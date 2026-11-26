@@ -34,6 +34,9 @@ import {
   formatEfficiency2Dec,
 } from "../utils/formatting";
 import { useTranslation } from "react-i18next";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { WeeklyUINudgeBanner } from "./UIRolloutPrompts";
+import LiquidDashboard from "./LiquidDashboard";
 
 export default function Dashboard() {
   const {
@@ -46,6 +49,7 @@ export default function Dashboard() {
     categories,
   } = useFuel();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [predictedModalOpen, setPredictedModalOpen] = useState(false);
   const [selectedMaintenanceDetail, setSelectedMaintenanceDetail] = useState(null);
   const [selectedBarIdx, setSelectedBarIdx] = useState(null);
@@ -177,10 +181,15 @@ export default function Dashboard() {
     return 0;
   }, [stats]);
 
+  if (isLiquid) {
+    return <LiquidDashboard />;
+  }
+
   return (
     <div className="flex flex-col min-h-[calc(100vh-180px)] overflow-hidden">
       <PageWrapper className="flex-1 flex flex-col min-h-0 space-y-6 overflow-x-hidden">
         <div className="flex-shrink-0 pt-1">
+          <WeeklyUINudgeBanner />
           <div className="mb-4">
             <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {t("overview")}

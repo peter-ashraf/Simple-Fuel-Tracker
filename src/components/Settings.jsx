@@ -28,8 +28,13 @@ import {
   User,
   Key,
   ArrowClockwise,
+  Camera,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { useLocationDetection } from "../hooks/useLocationDetection";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { useVehiclePhotoStudio } from "../hooks/useVehiclePhotoStudio";
+import VehiclePhotoStudioModal from "./VehiclePhotoStudioModal";
 import { gasStationService } from "../services/gasStationService";
 import { SavedStations } from "./SavedStations";
 import { backupService } from "../services/backupService";
@@ -154,8 +159,11 @@ export default function Settings() {
     activeVehicle,
   } = useFuel();
   const { theme, setTheme } = useTheme();
+  const { uiStyle, isLiquid, hasTriedNewUI, setUIStyle } = useUIStyle();
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language.startsWith("ar");
+  const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
+  const photoStudio = useVehiclePhotoStudio(activeVehicle?.id);
 
   const [newVehicleName, setNewVehicleName] = useState("");
   const [editingVehicleId, setEditingVehicleId] = useState(null);
@@ -923,8 +931,15 @@ export default function Settings() {
     "Unknown vehicle";
 
   return (
-    <div className="fixed inset-x-0 bottom-24 top-20 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5">
-      <div className="z-30 -mx-1 shrink-0 space-y-5 bg-white/95 px-1 pb-4 pt-1 backdrop-blur-xl dark:bg-black/95">
+    <div className={cn("fixed inset-x-0 bottom-24 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5", isLiquid ? "top-[calc(4.2rem+env(safe-area-inset-top))]" : "top-20")}>
+      <div
+        className={cn(
+          "z-30 -mx-1 shrink-0 space-y-5 px-1 pb-4 pt-1",
+          isLiquid
+            ? "bg-transparent"
+            : "bg-white/95 backdrop-blur-xl dark:bg-black/95",
+        )}
+      >
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {t("settings")}
@@ -934,7 +949,14 @@ export default function Settings() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-slate-100 p-1 shadow-sm ring-1 ring-slate-200/70 backdrop-blur dark:bg-slate-950/90 dark:ring-slate-800/80">
+        <div
+          className={cn(
+            "rounded-2xl p-1",
+            isLiquid
+              ? "lg-surface"
+              : "bg-slate-100 shadow-sm ring-1 ring-slate-200/70 backdrop-blur dark:bg-slate-950/90 dark:ring-slate-800/80",
+          )}
+        >
           <div className="grid grid-cols-5 gap-1">
             {settingsSections.map(({ id, label, icon: Icon }) => {
               const isActive = activeSettingsSection === id;
@@ -947,7 +969,9 @@ export default function Settings() {
                   className={cn(
                     "relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors",
                     isActive
-                      ? "text-slate-950 dark:text-white"
+                      ? isLiquid
+                        ? "text-white"
+                        : "text-slate-950 dark:text-white"
                       : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
                   )}
                   aria-pressed={isActive}
@@ -955,7 +979,12 @@ export default function Settings() {
                   {isActive && (
                     <MotionDiv
                       layoutId="settingsSectionTab"
-                      className="absolute inset-0 rounded-xl bg-white shadow-sm dark:bg-slate-800"
+                      className={cn(
+                        "absolute inset-0 rounded-xl shadow-sm",
+                        isLiquid
+                          ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
+                          : "bg-white dark:bg-slate-800",
+                      )}
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -1183,16 +1212,26 @@ export default function Settings() {
             <p className="text-sm text-slate-500">{t("no_vehicle_selected")}</p>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-slate-900 dark:text-white">
                   {activeVehicle.name}
                 </span>
-                {activeVehicleForm.tankCapacity && (
-                  <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-lg">
-                    {activeVehicleForm.tankCapacity}
-                    {t("liters_abbr")} {t("tank_capacity")}
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPhotoStudioOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-500/25 dark:text-emerald-400"
+                  >
+                    <Camera weight="duotone" className="h-3.5 w-3.5" />
+                    <span>{t("photo_studio")}</span>
+                  </button>
+                  {activeVehicleForm.tankCapacity && (
+                    <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-lg">
+                      {activeVehicleForm.tankCapacity}
+                      {t("liters_abbr")} {t("tank_capacity")}
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="grid grid-cols-4 gap-2 items-start mt-4 border-t border-slate-100 dark:border-slate-800 pt-4">
                 {["width", "aspectRatio", "rimSize"].map((field) => (
@@ -1249,6 +1288,47 @@ export default function Settings() {
 
       {activeSettingsSection === "app" && (
         <>
+      {/* Interface Style Opt-In Selector */}
+      <section className="pt-4">
+        <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
+          <Sparkle weight="duotone" className="w-4 h-4" /> {t("interface_style")}
+        </h3>
+        <Card className="px-5 py-6 space-y-3">
+          <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl relative z-20">
+            {[
+              { id: "classic", label: t("classic_default") },
+              { id: "liquid", label: t("liquid_telemetry") },
+            ].map((styleOpt) => (
+              <button
+                key={styleOpt.id}
+                type="button"
+                onClick={() => {
+                  setUIStyle(styleOpt.id);
+                  showToast(t("updated"));
+                }}
+                className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                  uiStyle === styleOpt.id
+                    ? "text-white"
+                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                }`}
+              >
+                {uiStyle === styleOpt.id && (
+                  <MotionDiv
+                    layoutId="settingsUIStyleTab"
+                    className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl shadow-sm"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{styleOpt.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            {hasTriedNewUI ? t("ui_tried_banner_off") : t("ui_classic_default_hint")}
+          </p>
+        </Card>
+      </section>
+
       {/* Language Section */}
       <section className="pt-4">
         <h3 className="text-xs font-bold text-orange-500 dark:text-orange-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
@@ -2723,6 +2803,12 @@ export default function Settings() {
           </MotionDiv>
         )}
       </AnimatePresence>
+      <VehiclePhotoStudioModal
+        isOpen={photoStudioOpen}
+        onClose={() => setPhotoStudioOpen(false)}
+        vehicleName={activeVehicle?.name}
+        studio={photoStudio}
+      />
     </div>
   );
 }

@@ -23,11 +23,13 @@ import { useFuel } from '../hooks/useFuelContext';
 import { compareTyreSizes, validateTyreDimensions, commonTyreSizes, formatTyreSize } from '../utils/tyreCalculator';
 import TyreComparisonHistory from './TyreComparisonHistory';
 import { useTranslation } from 'react-i18next';
+import { useUIStyle } from '../hooks/useUIStyle';
 
 export default function TyreCalculator() {
   const { addTyreComparison, activeVehicle, stats } = useFuel();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const isRtl = i18n.language.startsWith('ar');
   
   const originalTyre = activeVehicle?.tyreSize || { width: 205, aspectRatio: 55, rimSize: 16 };
@@ -78,7 +80,7 @@ export default function TyreCalculator() {
 
   return (
     <>
-      {createPortal(
+      {!isLiquid && createPortal(
         <>
           <div className="fixed left-1/2 bottom-28 z-40 flex w-full max-w-lg -translate-x-1/2 gap-3 px-4">
             <button type="button" onClick={handleCalculate} className="flex-1 bg-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all">{t('calculate')}</button>
@@ -98,7 +100,7 @@ export default function TyreCalculator() {
         document.body
       )}
 
-      <PageWrapper className="space-y-6 pb-56">
+      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-56")}>
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <Tire weight="duotone" className="w-6 h-6 text-emerald-500" /> {t('tyre_calculator')}
@@ -147,10 +149,96 @@ export default function TyreCalculator() {
           <div className="bg-slate-100 dark:bg-white/5 p-3 rounded-xl text-center font-black text-slate-500">
              {formatTyreSize(newTyre)}
           </div>
+          {isLiquid && (
+            <div className="grid grid-cols-4 gap-2">
+              <button
+                type="button"
+                onClick={handleCalculate}
+                className="cta-shimmer col-span-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25"
+              >
+                {t("calculate")}
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label={t("cancel")}
+                className="col-span-1 flex items-center justify-center rounded-2xl bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white"
+              >
+                <ArrowCounterClockwise weight="duotone" className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-slate-200/80 py-2.5 text-xs font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
+              >
+                <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
+                <span>{t("back")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  addTyreComparison(result);
+                  setSaved(true);
+                  setTimeout(() => setSaved(false), 3000);
+                }}
+                disabled={!result || saved}
+                className="col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-500/20 py-2.5 text-xs font-bold text-emerald-600 disabled:opacity-45 dark:text-emerald-400"
+              >
+                <FloppyDisk weight="duotone" className="h-4 w-4" />
+                <span>{t("save")}</span>
+              </button>
+            </div>
+          )}
         </Card>
 
         {result && (
           <div className="space-y-6">
+            {isLiquid && (
+              <Card className="p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-cyan-500">
+                    Concentric Diameter Ring
+                  </span>
+                  <span className="rounded-lg bg-emerald-500/15 px-2.5 py-0.5 text-xs font-extrabold text-emerald-500">
+                    {result.differences.diameterDifference > 0 ? "+" : ""}
+                    {result.differences.diameterDifference}&quot; Ø
+                  </span>
+                </div>
+                <div className="flex justify-center">
+                  <svg viewBox="0 0 120 120" className="h-28 w-28">
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="44"
+                      fill="none"
+                      stroke="#06b6d4"
+                      strokeWidth="5"
+                      strokeDasharray="5 3"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r={Math.min(
+                        52,
+                        Math.max(36, 44 + Number(result.differences.diameterDifference || 0) * 3.5),
+                      )}
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="5"
+                    />
+                    <text
+                      x="60"
+                      y="64"
+                      textAnchor="middle"
+                      fill="currentColor"
+                      className="text-xs font-black text-slate-900 dark:text-white"
+                    >
+                      {result.new.diameter}&quot;
+                    </text>
+                  </svg>
+                </div>
+              </Card>
+            )}
             <Card className="space-y-6">
               <h2 className="text-lg font-bold flex items-center gap-2"><TrendUp weight="duotone" className="w-5 h-5 text-emerald-500" /> {t('overview')}</h2>
               <div className="grid grid-cols-2 gap-4">

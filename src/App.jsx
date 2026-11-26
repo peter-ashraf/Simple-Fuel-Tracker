@@ -27,6 +27,8 @@ import { useTranslation } from "react-i18next";
 import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
+import { useUIStyle } from "./hooks/useUIStyle";
+import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 
 // Pages
 import Dashboard from "./components/Dashboard";
@@ -81,9 +83,11 @@ function PageLoading() {
   );
 }
 
-function Header() {
+function Header({ alertLabel, alertUrgent }) {
   const { vehicles, selectedVehicleId, setSelectedVehicleId } = useFuel();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
+  const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
@@ -110,6 +114,130 @@ function Header() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  if (isLiquid) {
+    return (
+      <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-[calc(0.85rem+env(safe-area-inset-top))] pb-2 flex items-center justify-center pointer-events-none">
+        <div className="w-full max-w-lg flex items-center justify-between gap-2 pointer-events-auto">
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => !isSettings && setIsOpen(!isOpen)}
+              disabled={isSettings}
+              className={`lg-surface px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
+            >
+              <GasPump weight="duotone" className="w-4 h-4 text-emerald-500" />
+              <span className="truncate max-w-[100px]">
+                {activeVehicle ? activeVehicle.name : t("select_vehicle")}
+              </span>
+              {!isSettings && (
+                <CaretDown
+                  weight="bold"
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                />
+              )}
+            </button>
+
+            <AnimatePresence>
+              {isOpen && !isSettings && (
+                <Motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
+                  className={`lg-surface absolute top-11 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-50 p-1`}
+                >
+                  {vehicles.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedVehicleId(v.id);
+                        setIsOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold rounded-xl transition-colors ${selectedVehicleId === v.id ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`}
+                    >
+                      <span className="truncate">{v.name}</span>
+                      {selectedVehicleId === v.id && <Check className="w-3.5 h-3.5" />}
+                    </button>
+                  ))}
+                </Motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {alertLabel && (
+            <button
+              type="button"
+              onClick={() => navigate("/maintenance")}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/90 text-white border border-white/15 text-[10px] font-bold shadow-md active:scale-95"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${alertUrgent ? "bg-red-400 animate-ping" : "bg-amber-400 animate-pulse"}`}
+              />
+              <span className="truncate max-w-[115px]">{alertLabel}</span>
+            </button>
+          )}
+
+          <div className="relative" ref={featuresDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setFeaturesOpen(!featuresOpen)}
+              className="lg-surface flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95"
+            >
+              <Wrench weight="duotone" className="w-4 h-4 text-cyan-500" />
+              <span>{t("tools")}</span>
+              <CaretDown
+                weight="bold"
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {featuresOpen && (
+                <Motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
+                  className={`lg-surface absolute top-11 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-50 p-1 space-y-0.5`}
+                >
+                  <NavLink
+                    to="/trip-estimator"
+                    onClick={() => setFeaturesOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                    }
+                  >
+                    <Path weight="duotone" className="w-4 h-4" />
+                    {t("trip_estimator")}
+                  </NavLink>
+                  <NavLink
+                    to="/tyre-calculator"
+                    onClick={() => setFeaturesOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                    }
+                  >
+                    <Tire weight="duotone" className="w-4 h-4" />
+                    {t("tyre_size")}
+                  </NavLink>
+                  <NavLink
+                    to="/maintenance"
+                    onClick={() => setFeaturesOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                    }
+                  >
+                    <Wrench weight="duotone" className="w-4 h-4" />
+                    {t("maintenance")}
+                  </NavLink>
+                </Motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.06] px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 flex items-center justify-center">
@@ -255,6 +383,7 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const cn = (...classes) => classes.filter(Boolean).join(" ");
 
   // Auth state
@@ -517,6 +646,24 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [checkMaintenanceReminders, currentOdometer, maintenanceForecast]);
 
+  const urgentAlert = useMemo(() => {
+    const overdue = maintenanceForecast.find((item) => item.status === "overdue");
+    if (overdue) {
+      return {
+        label: `${t(overdue.categoryId)} · ${t("overdue")}`,
+        urgent: true,
+      };
+    }
+    const dueSoon = maintenanceForecast.find((item) => item.status === "due-soon");
+    if (dueSoon) {
+      return {
+        label: `${t(dueSoon.categoryId)} · ${Math.max(0, Number(dueSoon.remainingKm || 0)).toLocaleString()} km`,
+        urgent: false,
+      };
+    }
+    return { label: null, urgent: false };
+  }, [maintenanceForecast, t]);
+
   // Show loading state
   if (loading) {
     return (
@@ -532,16 +679,32 @@ export default function App() {
   }
 
   const showBottomNav =
-    !location.pathname.startsWith("/trip-estimator") &&
-    !location.pathname.startsWith("/tyre-calculator");
+    isLiquid ||
+    (!location.pathname.startsWith("/trip-estimator") &&
+      !location.pathname.startsWith("/tyre-calculator"));
 
   return (
-    <div className="app-shell max-w-lg mx-auto relative overflow-hidden flex flex-col bg-slate-50 dark:bg-black transition-colors duration-300">
-      <Header />
+    <div
+      className={cn(
+        "app-shell max-w-lg mx-auto relative overflow-hidden flex flex-col transition-colors duration-300",
+        isLiquid ? "bg-[#f4f7f9] dark:bg-[#05090f]" : "bg-slate-50 dark:bg-black",
+      )}
+    >
+      {isLiquid && (
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+          <div className="aurora-a absolute -top-16 -left-12 h-64 w-64 rounded-full bg-emerald-400/25 blur-3xl dark:bg-emerald-500/20" />
+          <div className="aurora-b absolute top-44 -right-14 h-64 w-64 rounded-full bg-cyan-400/22 blur-3xl dark:bg-cyan-500/18" />
+        </div>
+      )}
+
+      <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
 
       <main
         className={cn(
-          "flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pt-[calc(5rem+env(safe-area-inset-top))]",
+          "flex-1 min-h-0 overflow-y-auto overscroll-contain relative z-10 px-5",
+          isLiquid
+            ? "pt-[calc(4.4rem+env(safe-area-inset-top))]"
+            : "pt-[calc(5rem+env(safe-area-inset-top))]",
           showBottomNav
             ? "pb-[calc(7rem+env(safe-area-inset-bottom))]"
             : "pb-[calc(2rem+env(safe-area-inset-bottom))]",
@@ -568,8 +731,22 @@ export default function App() {
 
       {/* Bottom Tab Bar */}
       {showBottomNav && (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] z-50 transition-colors duration-300">
-            <div className="flex items-center justify-between h-[72px] max-w-lg mx-auto px-4 relative">
+        <nav
+          className={cn(
+            "fixed bottom-0 left-0 right-0 z-50 transition-colors duration-300",
+            isLiquid
+              ? "px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none"
+              : "bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]",
+          )}
+        >
+            <div
+              className={cn(
+                "flex items-center justify-between max-w-lg mx-auto relative",
+                isLiquid
+                  ? "lg-surface h-[68px] rounded-[28px] px-3 pointer-events-auto"
+                  : "h-[72px] px-4",
+              )}
+            >
               <NavLink
                 to="/"
                 className={({ isActive }) =>
@@ -660,10 +837,12 @@ export default function App() {
                       }
                       className={({ isActive }) =>
                         cn(
-                          "flex items-center justify-center w-[60px] h-[60px] rounded-[1.5rem] shadow-2xl transition-all border-0",
-                          isActive
-                            ? "bg-emerald-600 text-white shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
-                            : "bg-emerald-500 text-white shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
+                          "flex items-center justify-center w-[60px] h-[60px] transition-all border-0",
+                          isLiquid
+                            ? "cta-shimmer rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 text-white shadow-xl shadow-emerald-500/35"
+                            : isActive
+                              ? "rounded-[1.5rem] shadow-2xl bg-emerald-600 text-white shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
+                              : "rounded-[1.5rem] shadow-2xl bg-emerald-500 text-white shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
                         )
                       }
                     >
@@ -782,6 +961,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      <UIRolloutIntroModal blocked={showMigrationModal || Boolean(migrationResult)} />
       <AppUpdatePrompt />
     </div>
   );

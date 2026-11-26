@@ -10,7 +10,7 @@ export function cn(...inputs) {
 }
 
 export const Card = forwardRef(({ className, children, ...props }, ref) => (
-  <div ref={ref} className={cn("bg-white dark:bg-white/[0.03] rounded-3xl p-5 relative border-0", className)} {...props}>
+  <div ref={ref} className={cn("sft-card bg-white dark:bg-white/[0.03] rounded-3xl p-5 relative border-0", className)} {...props}>
     {children}
   </div>
 ));
@@ -26,7 +26,7 @@ export const MetricCard = forwardRef(({ as: Component = "div", className, childr
     Component,
     {
       ref,
-      className: cn(`${variants[variant]} rounded-3xl p-5 relative overflow-hidden border-0`, className),
+      className: cn(`sft-card ${variants[variant]} rounded-3xl p-5 relative overflow-hidden border-0`, className),
       ...props
     },
     children
