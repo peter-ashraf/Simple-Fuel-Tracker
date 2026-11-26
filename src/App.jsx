@@ -29,6 +29,7 @@ import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
+import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
 
 // Pages
 import Dashboard from "./components/Dashboard";
@@ -710,6 +711,23 @@ export default function App() {
             : "pb-[calc(2rem+env(safe-area-inset-bottom))]",
         )}
       >
+        {IS_LOCAL_SANDBOX && (
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+            <span className="truncate">
+              SANDBOX · NO SIGN-IN · ISOLATED LOCAL DATA
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                window.localStorage.clear();
+                window.location.reload();
+              }}
+              className="shrink-0 rounded-lg bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold hover:bg-amber-500/30"
+            >
+              Reset Demo
+            </button>
+          </div>
+        )}
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Dashboard />} />

@@ -1,4 +1,14 @@
 import { supabase } from '../lib/supabaseClient';
+import { IS_LOCAL_SANDBOX, SANDBOX_USER_EMAIL, SANDBOX_USER_ID } from '../config/sandboxConfig';
+
+const sandboxSession = {
+  user: {
+    id: SANDBOX_USER_ID,
+    email: SANDBOX_USER_EMAIL,
+    app_metadata: {},
+    user_metadata: { username: 'sandbox-local' },
+  },
+};
 
 export const authService = {
   normalizeUsername(username) {
@@ -40,6 +50,11 @@ export const authService = {
    * @returns {Promise<Object>} User data or error
    */
   async signIn(identifier, password, rememberMe = true) {
+    if (IS_LOCAL_SANDBOX) {
+      localStorage.setItem('fueltracker-remember-me', rememberMe ? 'true' : 'false');
+      return { session: sandboxSession, user: sandboxSession.user };
+    }
+
     const email = await this.resolveLoginIdentifier(identifier);
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -62,6 +77,11 @@ export const authService = {
    * @returns {Promise<Object>} User data or error
    */
   async signUp(username, email, password) {
+    if (IS_LOCAL_SANDBOX) {
+      localStorage.setItem('fueltracker-remember-me', 'true');
+      return { session: sandboxSession, user: { ...sandboxSession.user, email: email || SANDBOX_USER_EMAIL } };
+    }
+
     const normalizedUsername = this.normalizeUsername(username);
     if (!/^[a-z0-9_]{3,24}$/.test(normalizedUsername)) {
       throw new Error('Username must be 3-24 characters and use only letters, numbers, or underscores.');
@@ -82,6 +102,14 @@ export const authService = {
   },
 
   async getProfile() {
+    if (IS_LOCAL_SANDBOX) {
+      return {
+        id: SANDBOX_USER_ID,
+        username: 'sandbox-local',
+        email: SANDBOX_USER_EMAIL,
+      };
+    }
+
     const user = await this.getUser();
     if (!user) return null;
 
@@ -100,6 +128,14 @@ export const authService = {
   },
 
   async upsertProfile(userId, username, email) {
+    if (IS_LOCAL_SANDBOX) {
+      return {
+        id: userId || SANDBOX_USER_ID,
+        username: this.normalizeUsername(username || 'sandbox-local'),
+        email: email || SANDBOX_USER_EMAIL,
+      };
+    }
+
     const normalizedUsername = this.normalizeUsername(username);
     const { data, error } = await supabase
       .from('profiles')
@@ -123,6 +159,7 @@ export const authService = {
   },
 
   async updatePassword(oldPassword, newPassword) {
+    if (IS_LOCAL_SANDBOX) return { user: sandboxSession.user };
     await this.verifyCurrentPassword(oldPassword);
 
     // Old password verified, now update to new password
@@ -132,6 +169,7 @@ export const authService = {
   },
 
   async verifyCurrentPassword(password) {
+    if (IS_LOCAL_SANDBOX) return true;
     const user = await this.getUser();
     if (!user?.email) throw new Error('You must be logged in.');
 
@@ -145,6 +183,10 @@ export const authService = {
   },
 
   async sendPasswordReset(identifier) {
+    if (IS_LOCAL_SANDBOX) {
+      throw new Error('Password reset is disabled in Local Sandbox preview mode.');
+    }
+
     const email = await this.resolveLoginIdentifier(identifier);
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
@@ -158,6 +200,7 @@ export const authService = {
    * @returns {Promise<void>}
    */
   async signOut() {
+    if (IS_LOCAL_SANDBOX) return;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   },
@@ -167,6 +210,7 @@ export const authService = {
    * @returns {Promise<Object|null>} Session or null
    */
   async getSession() {
+    if (IS_LOCAL_SANDBOX) return sandboxSession;
     console.log('[Auth][session] getSession start');
     try {
       const { data: { session }, error } = await supabase.auth.getSession();
@@ -187,6 +231,7 @@ export const authService = {
    * @returns {Promise<Object|null>} User or null
    */
   async getUser() {
+    if (IS_LOCAL_SANDBOX) return sandboxSession.user;
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error) throw error;
     return user;
@@ -198,6 +243,11 @@ export const authService = {
    * @returns {Object} Subscription object
    */
   onAuthStateChange(callback) {
+    if (IS_LOCAL_SANDBOX) {
+      setTimeout(() => callback('INITIAL_SESSION', sandboxSession), 0);
+      return { unsubscribe() {} };
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         console.log('[Auth][session] Auth state change event:', event, session ? 'session exists' : 'no session');

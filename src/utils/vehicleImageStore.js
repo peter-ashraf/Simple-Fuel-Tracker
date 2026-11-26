@@ -1,4 +1,8 @@
-const DB_NAME = "simple-fuel-tracker-vehicle-images";
+import { IS_LOCAL_SANDBOX } from "../config/sandboxConfig";
+
+const DB_NAME = IS_LOCAL_SANDBOX
+  ? "simple-fuel-tracker-vehicle-images-sandbox"
+  : "simple-fuel-tracker-vehicle-images";
 const DB_VERSION = 1;
 const STORE_NAME = "vehicleImages";
 

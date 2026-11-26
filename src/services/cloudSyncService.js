@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { IS_LOCAL_SANDBOX, SANDBOX_USER_ID, sandboxCloudDisabledResult } from '../config/sandboxConfig';
 import { v4 as uuidv4 } from 'uuid';
 import { makeMaintenanceTypeKey } from '../utils/maintenanceTypeKey';
 import { MAINTENANCE_CATEGORIES } from '../data/maintenanceCategories';
@@ -1574,6 +1575,7 @@ export const cloudSyncService = {
    * Get the current user ID from Supabase
    */
   async getUserId() {
+    if (IS_LOCAL_SANDBOX) return SANDBOX_USER_ID;
     try {
       const { data: { user } } = await supabase.auth.getUser();
       return user?.id || null;
@@ -1628,6 +1630,12 @@ export const cloudSyncService = {
    * Get cloud data summary for a user
    */
   async getCloudDataSummary(userId) {
+    if (IS_LOCAL_SANDBOX) {
+      return {
+        hasCloudData: false,
+        cloudCounts: { vehicles: 0, fillups: 0, maintenance: 0, tripEstimates: 0 },
+      };
+    }
     try {
       console.log('[Sync][getCloudDataSummary] Fetching cloud data summary for userId:', userId);
       
@@ -2044,6 +2052,7 @@ export const cloudSyncService = {
       cloudDeleted: [],
       identical: []
     };
+    if (IS_LOCAL_SANDBOX || !userId) return diff;
 
     try {
       const vehicleIdMap = await this.buildVehicleIdMap(userId);
@@ -2133,6 +2142,7 @@ export const cloudSyncService = {
    * @param {boolean} options.silent - If true, no modal or success messages (for background sync)
    */
   async uploadLocalDataToCloud(userId, options = {}) {
+    if (IS_LOCAL_SANDBOX) return sandboxCloudDisabledResult('upload');
     const result = {
       success: false,
       action: 'upload',
@@ -2716,6 +2726,7 @@ export const cloudSyncService = {
    * Download cloud data to local (overwrites local)
    */
   async downloadCloudDataToLocal(userId) {
+    if (IS_LOCAL_SANDBOX) return sandboxCloudDisabledResult('download');
     const result = {
       success: false,
       action: 'download',
@@ -3615,6 +3626,7 @@ export const cloudSyncService = {
    * Returns sync status for UI to decide if migration modal is needed
    */
   async initialize() {
+  if (IS_LOCAL_SANDBOX) return null;
   if (initializationInProgress) {
     console.log('[Sync][initialize] Initialization already in progress, returning existing promise');
     return initializationPromise;
@@ -3894,6 +3906,7 @@ export const cloudSyncService = {
    * Continue sync after migration decision
    */
   async continueSyncAfterDecision(userId, decision) {
+  if (IS_LOCAL_SANDBOX) return sandboxCloudDisabledResult(decision);
   console.log('[Sync][initialize] Continuing sync after decision:', decision);
   console.log('[Sync][initialize] Decision value:', decision);
   console.log('[Sync][initialize] Action to perform:', decision);
@@ -4061,6 +4074,7 @@ export const cloudSyncService = {
    * Process local mutations in FIFO order (Outbox Pattern)
    */
   async syncAfterMutation(userId) {
+    if (IS_LOCAL_SANDBOX) return { success: true, count: 0, skipped: 'sandbox' };
     if (backgroundSyncInProgress) return backgroundSyncPromise;
 
     backgroundSyncInProgress = true;
@@ -5642,6 +5656,9 @@ export const cloudSyncService = {
   },
 
   async searchCloudRestoreRecords(userId, options = {}) {
+    if (IS_LOCAL_SANDBOX) {
+      throw new Error('Cloud Restore is disabled in Local Sandbox preview mode.');
+    }
     if (!userId) throw new Error('User ID is required.');
 
     const {

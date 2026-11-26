@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:sandbox": "vite --mode sandbox --host",
     "build": "vite build",
+    "build:sandbox": "vite build --mode sandbox",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:sandbox": "vite build --mode sandbox && vite preview --host",
     "setup:bg-removal": "node scripts/setup-background-removal-assets.mjs"
   },
   "dependencies": {

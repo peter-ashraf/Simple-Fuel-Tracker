@@ -1,5 +1,7 @@
+import { IS_LOCAL_SANDBOX } from '../../config/sandboxConfig';
+
 export function syncLocalChangesInBackground() {
-  if (!navigator.onLine) return;
+  if (IS_LOCAL_SANDBOX || !navigator.onLine) return;
 
   import('../../services/cloudSyncService')
     .then(({ cloudSyncService }) =>

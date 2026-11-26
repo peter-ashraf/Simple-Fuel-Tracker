@@ -7,7 +7,8 @@ import process from 'node:process'
 
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production';
-  const base = isProd ? '/Simple-Fuel-Tracker/' : '/';
+  const isSandbox = mode === 'sandbox';
+  const base = (isProd || isSandbox) ? '/Simple-Fuel-Tracker/' : '/';
   const shouldAnalyze = process.env.ANALYZE === 'true';
 
   return {
@@ -29,7 +30,7 @@ export default defineConfig(({ mode }) => {
         template: 'raw-data',
         open: false
       }),
-      !shouldAnalyze && VitePWA({
+      !shouldAnalyze && !isSandbox && VitePWA({
         registerType: 'prompt',
         includeAssets: ['icon.png', 'favicon.svg', 'vehicle-images/vehicle-hero-default.png'],
         manifest: {
@@ -114,7 +115,11 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.0.0'),
       __APP_BUILD_NUMBER__: JSON.stringify(process.env.VITE_APP_BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || ''),
-      __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString())
+      __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+      ...(isSandbox ? {
+        'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(''),
+        'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(''),
+      } : {})
     },
     build: {
       rollupOptions: {
