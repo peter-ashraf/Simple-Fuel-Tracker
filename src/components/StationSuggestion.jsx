@@ -3,6 +3,7 @@ import { MapPin, NavigationArrow, CircleNotch, WarningCircle, X, ArrowSquareOut,
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../components/ui';
 import { gasStationService } from '../services/gasStationService';
+import { useUIStyle } from '../hooks/useUIStyle';
 
 const MotionDiv = motion.div;
 
@@ -16,6 +17,7 @@ export function StationSuggestion({
   onClose,
   show = false,
 }) {
+  const { isLiquid } = useUIStyle();
   const [selectedStation, setSelectedStation] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -117,7 +119,12 @@ export function StationSuggestion({
             damping: 25,
             duration: 0.2 
           }}
-          className="relative w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[80vh] overflow-hidden flex flex-col"
+          className={cn(
+            "relative w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col",
+            isLiquid
+              ? "lg-popover"
+              : "glass-card border border-slate-200 dark:border-slate-800",
+          )}
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-4">

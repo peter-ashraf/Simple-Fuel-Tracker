@@ -293,7 +293,7 @@ export default function LiquidDashboard() {
           <button
             type="button"
             onClick={() => setPhotoStudioOpen(true)}
-            className="lg-surface absolute bottom-2 end-2 z-20 flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
+            className="lg-dock absolute bottom-2 end-2 z-20 flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
           >
             <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
             <span>{t("photo_studio").split(" ")[0]}</span>

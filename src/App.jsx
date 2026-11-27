@@ -145,7 +145,7 @@ function Header({ alertLabel, alertUrgent }) {
                   initial={{ opacity: 0, y: -8, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                  className={`lg-surface absolute top-11 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-50 p-1`}
+                  className={`lg-popover absolute top-11 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-50 p-1`}
                 >
                   {vehicles.map((v) => (
                     <button
@@ -199,7 +199,7 @@ function Header({ alertLabel, alertUrgent }) {
                   initial={{ opacity: 0, y: -8, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                  className={`lg-surface absolute top-11 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-50 p-1 space-y-0.5`}
+                  className={`lg-popover absolute top-11 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-50 p-1 space-y-0.5`}
                 >
                   <NavLink
                     to="/trip-estimator"

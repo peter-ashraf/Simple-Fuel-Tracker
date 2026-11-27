@@ -61,10 +61,10 @@ export const Modal = ({
               duration: 0.2 
             }}
             className={cn(
-              "relative w-full glass-card shadow-2xl max-h-[90vh] flex flex-col",
+              "relative w-full shadow-2xl max-h-[90vh] flex flex-col",
               isLiquid
-                ? "rounded-[28px]"
-                : "rounded-2xl border border-slate-200 dark:border-slate-800",
+                ? "lg-popover rounded-[28px]"
+                : "glass-card rounded-2xl border border-slate-200 dark:border-slate-800",
               sizeClasses[size]
             )}
           >
