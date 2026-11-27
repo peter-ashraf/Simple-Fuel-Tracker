@@ -793,7 +793,7 @@ export default function App() {
               className={cn(
                 "flex items-center justify-between max-w-lg mx-auto relative",
                 isLiquid
-                  ? "lg-dock h-[68px] rounded-[28px] px-2.5 pointer-events-auto"
+                  ? "lg-dock h-[68px] rounded-[28px] px-1.5 pointer-events-auto"
                   : "h-[72px] px-4",
               )}
             >
@@ -824,7 +824,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -868,7 +868,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -949,7 +949,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -990,7 +990,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
