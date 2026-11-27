@@ -18,7 +18,8 @@ import {
   Pulse, 
   Gauge, 
   CurrencyDollar, 
-  CaretDown 
+  CaretDown,
+  Sparkle,
 } from '@phosphor-icons/react';
 import { useCallback, useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -568,12 +569,70 @@ export default function Analytics() {
   return (
     <PageWrapper className="space-y-8 pb-10">
       <AIInsightsModal />
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{t('analytics')}</h2>
-        <div className="bg-emerald-500/10 px-3 py-1 rounded-full">
-          <span className="text-[10px] font-bold text-emerald-600 uppercase">{activeVehicle?.name || t('active_vehicle')}</span>
+        <div className="flex items-center gap-1.5">
+          {isLiquid && (
+            <span
+              className={cn(
+                "rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase",
+                dataHealth.status === 'good'
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  : dataHealth.status === 'review'
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                    : "bg-red-500/15 text-red-600 dark:text-red-400",
+              )}
+            >
+              Data Health · {dataHealth.status === 'good' ? 'Good' : dataHealth.status === 'review' ? 'Review' : 'Attention'}
+            </span>
+          )}
+          <div className="bg-emerald-500/10 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">{activeVehicle?.name || t('active_vehicle')}</span>
+          </div>
         </div>
       </div>
+
+      {isLiquid && (
+        <div className="aurora-beam-wrap shadow-lg">
+          <div className="aurora-beam-inner bg-white/95 p-3.5 dark:bg-[#081018]">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-ai-copilot', { detail: { mode: null } }))}
+                className="flex min-w-0 items-center gap-2 text-start"
+              >
+                <Sparkle weight="fill" className="h-4 w-4 shrink-0 text-cyan-400" />
+                <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                  {t('ask_aurora_copilot')}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-ai-copilot', { detail: { mode: 'chat' } }))}
+                className="shrink-0 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-3 py-1 text-[10px] font-extrabold text-white shadow-sm active:scale-95"
+              >
+                {t('open_copilot')}
+              </button>
+            </div>
+            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+              {[
+                { mode: 'chat', label: 'Chat + Voice' },
+                { mode: 'insights', label: 'AI Insights' },
+                { mode: 'monthly-report', label: 'Monthly Report' },
+              ].map((item) => (
+                <button
+                  key={item.mode}
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-ai-copilot', { detail: { mode: item.mode } }))}
+                  className="rounded-xl border border-slate-200/80 bg-slate-100/80 px-2 py-1.5 text-[10px] font-bold text-slate-700 transition hover:border-cyan-400 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
@@ -623,12 +682,12 @@ export default function Analytics() {
                    </div>
                 </div>
              </div>
-             <div className="bg-white dark:bg-white/5 rounded-3xl p-5 border border-slate-200 dark:border-white/10">
-                <div className="flex items-center gap-2 mb-3"><CurrencyDollar weight="duotone" className="w-4 h-4 text-indigo-500"/><p className="text-[10px] font-bold text-slate-400 uppercase">{t('cost_per_km')}</p></div>
-                <div className="flex items-baseline gap-1"><span className="text-2xl font-bold">{selectedData.costPerKm.toFixed(2)}</span><span className="text-[10px] text-slate-500">EGP</span></div>
+             <div className={cn("rounded-3xl p-5", isLiquid ? "lg-surface" : "bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10")}>
+                <div className="flex items-center gap-2 mb-3"><CurrencyDollar weight="duotone" className={cn("w-4 h-4", isLiquid ? "text-cyan-500" : "text-indigo-500")}/><p className="text-[10px] font-bold text-slate-400 uppercase">{t('cost_per_km')}</p></div>
+                <div className="flex items-baseline gap-1"><span className={cn("text-2xl font-bold", isLiquid && "text-cyan-600 dark:text-cyan-400")}>{selectedData.costPerKm.toFixed(2)}</span><span className="text-[10px] text-slate-500">EGP</span></div>
              </div>
-             <div className="bg-white dark:bg-white/5 rounded-3xl p-5 border border-slate-200 dark:border-white/10">
-                <div className="flex items-center gap-2 mb-3"><Gauge weight="duotone" className="w-4 h-4 text-amber-500"/><p className="text-[10px] font-bold text-slate-400 uppercase">{t('distance')}</p></div>
+             <div className={cn("rounded-3xl p-5", isLiquid ? "lg-surface" : "bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10")}>
+                <div className="flex items-center gap-2 mb-3"><Gauge weight="duotone" className={cn("w-4 h-4", isLiquid ? "text-emerald-500" : "text-amber-500")}/><p className="text-[10px] font-bold text-slate-400 uppercase">{t('distance')}</p></div>
                 <div className="flex items-baseline gap-1"><span className="text-2xl font-bold">{selectedData.distance.toLocaleString()}</span><span className="text-[10px] text-slate-500">KM</span></div>
              </div>
           </div>
@@ -866,34 +925,70 @@ export default function Analytics() {
             <h3 className="text-sm font-bold">{t('trends_visualization')}</h3>
           </div>
           
-          <div className="relative" ref={graphDropdownRef}>
-            <button onClick={() => setIsGraphDropdownOpen(!isGraphDropdownOpen)} className="flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-full px-4 py-2 text-[10px] font-bold shadow-sm">
-              <span>{currentGraph.title}</span>
-              <CaretDown weight="duotone" size={14} className={cn("text-slate-400 transition-transform", isGraphDropdownOpen && "rotate-180")} />
-            </button>
-            <AnimatePresence>
-              {isGraphDropdownOpen && (
-                <MotionDiv initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn("absolute top-full mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-50", isRtl ? "left-0" : "right-0")}>
-                  <div className="p-1">
-                    {graphs.map((g, idx) => {
-                      const Icon = g.icon;
-                      return (
-                        <button key={g.id} onClick={() => { paginate(idx); setIsGraphDropdownOpen(false); }} className={cn("w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-start", activeGraphIndex === idx ? "bg-emerald-500 text-white" : "hover:bg-slate-50 dark:hover:bg-white/5")}>
-                          <Icon size={16}/> <div><p className="text-xs font-bold">{g.title}</p><p className="text-[9px] opacity-70">{g.subtitle}</p></div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </MotionDiv>
-              )}
-            </AnimatePresence>
-          </div>
+          {!isLiquid && (
+            <div className="relative" ref={graphDropdownRef}>
+              <button onClick={() => setIsGraphDropdownOpen(!isGraphDropdownOpen)} className="flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-full px-4 py-2 text-[10px] font-bold shadow-sm">
+                <span>{currentGraph.title}</span>
+                <CaretDown weight="duotone" size={14} className={cn("text-slate-400 transition-transform", isGraphDropdownOpen && "rotate-180")} />
+              </button>
+              <AnimatePresence>
+                {isGraphDropdownOpen && (
+                  <MotionDiv initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn("absolute top-full mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl z-50", isRtl ? "left-0" : "right-0")}>
+                    <div className="p-1">
+                      {graphs.map((g, idx) => {
+                        const Icon = g.icon;
+                        return (
+                          <button key={g.id} onClick={() => { paginate(idx); setIsGraphDropdownOpen(false); }} className={cn("w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-start", activeGraphIndex === idx ? "bg-emerald-500 text-white" : "hover:bg-slate-50 dark:hover:bg-white/5")}>
+                            <Icon size={16}/> <div><p className="text-xs font-bold">{g.title}</p><p className="text-[9px] opacity-70">{g.subtitle}</p></div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </MotionDiv>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
+
+        {isLiquid && (
+          <div className="lg-surface grid grid-cols-4 gap-1 rounded-2xl p-1">
+            {graphs.map((g, idx) => {
+              const isActive = activeGraphIndex === idx;
+              const shortNames = {
+                efficiency: 'Eff',
+                spending: 'Spend',
+                price: 'Price',
+                costs: 'Trips',
+              };
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => paginate(idx)}
+                  className={cn(
+                    "relative rounded-xl py-1.5 text-[11px] font-bold transition-colors",
+                    isActive ? "text-white" : "text-slate-500 dark:text-slate-400",
+                  )}
+                >
+                  {isActive && (
+                    <MotionDiv
+                      layoutId="liquidAnalyticsGraphTab"
+                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-sm"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{shortNames[g.id] || g.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         
         <div className="relative min-h-[350px]">
            <Card className="p-6 h-full">
               <div className="flex items-center gap-3 mb-8">
-                 <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center", `bg-${currentGraph.color}-500/10 text-${currentGraph.color}-500`)}>
+                 <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center", isLiquid ? "bg-cyan-500/15 text-cyan-500" : `bg-${currentGraph.color}-500/10 text-${currentGraph.color}-500`)}>
                     <currentGraph.icon size={20} />
                  </div>
                  <div>
@@ -904,7 +999,7 @@ export default function Analytics() {
               
               <div className="h-[200px]">
                  {currentGraph.id === 'spending' || currentGraph.id === 'costs' ? (
-                   <Bar options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }} data={{ labels: currentGraph.labels, datasets: [{ data: currentGraph.data, backgroundColor: '#10b981', borderRadius: 4 }] }} />
+                   <Bar options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }} data={{ labels: currentGraph.labels, datasets: [{ data: currentGraph.data, backgroundColor: isLiquid ? '#06b6d4' : '#10b981', borderRadius: 6 }] }} />
                  ) : (
                    <Line options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }} data={{ labels: currentGraph.labels, datasets: [{ data: currentGraph.data, borderColor: '#10b981', tension: 0.4, fill: false }] }} />
                  )}
@@ -912,17 +1007,21 @@ export default function Analytics() {
 
               <div className="flex justify-center gap-1.5 mt-8">
                  {graphs.map((_, idx) => (
-                    <button key={idx} onClick={() => paginate(idx)} className={cn("h-1 rounded-full transition-all", activeGraphIndex === idx ? "w-6 bg-emerald-500" : "w-2 bg-slate-200 dark:bg-white/10")} />
+                    <button key={idx} onClick={() => paginate(idx)} className={cn("h-1 rounded-full transition-all", activeGraphIndex === idx ? (isLiquid ? "w-6 bg-cyan-500" : "w-6 bg-emerald-500") : "w-2 bg-slate-200 dark:bg-white/10")} />
                  ))}
               </div>
            </Card>
            
-           <button onClick={() => paginate((activeGraphIndex - 1 + graphs.length) % graphs.length)} className={cn("absolute top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-emerald-500 z-10", isRtl ? "right-[-40px]" : "left-[-40px]")}>
-             <CaretLeft weight="duotone" size={32} className={isRtl ? "rotate-180" : ""}/>
-           </button>
-           <button onClick={() => paginate((activeGraphIndex + 1) % graphs.length)} className={cn("absolute top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-emerald-500 z-10", isRtl ? "left-[-40px]" : "right-[-40px]")}>
-             <CaretRight weight="duotone" size={32} className={isRtl ? "rotate-180" : ""}/>
-           </button>
+           {!isLiquid && (
+             <>
+               <button onClick={() => paginate((activeGraphIndex - 1 + graphs.length) % graphs.length)} className={cn("absolute top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-emerald-500 z-10", isRtl ? "right-[-40px]" : "left-[-40px]")}>
+                 <CaretLeft weight="duotone" size={32} className={isRtl ? "rotate-180" : ""}/>
+               </button>
+               <button onClick={() => paginate((activeGraphIndex + 1) % graphs.length)} className={cn("absolute top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-emerald-500 z-10", isRtl ? "left-[-40px]" : "right-[-40px]")}>
+                 <CaretRight weight="duotone" size={32} className={isRtl ? "rotate-180" : ""}/>
+               </button>
+             </>
+           )}
         </div>
       </section>
     </PageWrapper>

@@ -320,8 +320,30 @@
   100% { transform: translateX(220%) skewX(-18deg); }
 }
 
+@keyframes waveLoop {
+  0% { transform: translateX(0px); }
+  100% { transform: translateX(-100px); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(14px) scale(0.7); opacity: 0; }
+  35% { opacity: 0.75; }
+  100% { transform: translateY(-28px) scale(1.15); opacity: 0; }
+}
+
+@keyframes pourFlow {
+  0% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+
 .aurora-a { animation: auroraDriftA 14s ease-in-out infinite; }
 .aurora-b { animation: auroraDriftB 17s ease-in-out infinite; }
+.wave-anim-1 { animation: waveLoop 2.4s linear infinite; }
+.wave-anim-2 { animation: waveLoop 3.6s linear infinite reverse; }
+.bubble-1 { animation: bubbleRise 2.4s ease-in infinite; }
+.bubble-2 { animation: bubbleRise 3.1s ease-in 0.8s infinite; }
+.bubble-3 { animation: bubbleRise 2.7s ease-in 1.4s infinite; }
+.pour-flow { stroke-dasharray: 6 6; animation: pourFlow 0.45s linear infinite; }
 
 .lg-surface {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 58%, rgba(236, 253, 245, 0.72) 100%);
@@ -339,7 +361,8 @@
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.38), inset 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 34px -14px rgba(0, 0, 0, 0.68);
 }
 
-html[data-ui-style="liquid"] .sft-card {
+html[data-ui-style="liquid"] .sft-card,
+html[data-ui-style="liquid"] .glass-card {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 58%, rgba(236, 253, 245, 0.72) 100%);
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -347,10 +370,21 @@ html[data-ui-style="liquid"] .sft-card {
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.96), 0 14px 28px -14px rgba(15, 23, 42, 0.12);
 }
 
-html.dark[data-ui-style="liquid"] .sft-card {
+html.dark[data-ui-style="liquid"] .sft-card,
+html.dark[data-ui-style="liquid"] .glass-card {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(16, 185, 129, 0.06) 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.38), inset 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 34px -14px rgba(0, 0, 0, 0.68);
+}
+
+html[data-ui-style="liquid"] .input-field {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+html.dark[data-ui-style="liquid"] .input-field {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 html[data-ui-style="liquid"] body {
@@ -363,13 +397,15 @@ html.dark[data-ui-style="liquid"] body {
 
 @media (prefers-reduced-transparency: reduce) {
   .lg-surface,
-  html[data-ui-style="liquid"] .sft-card {
+  html[data-ui-style="liquid"] .sft-card,
+  html[data-ui-style="liquid"] .glass-card {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: #ffffff;
   }
   .dark .lg-surface,
-  html.dark[data-ui-style="liquid"] .sft-card {
+  html.dark[data-ui-style="liquid"] .sft-card,
+  html.dark[data-ui-style="liquid"] .glass-card {
     background: #0d1624;
   }
 }

@@ -22,7 +22,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { gasStationService } from "../services/gasStationService";
 import { calculateTripMetrics } from "../utils/calculations";
 import { StationSuggestion } from "./StationSuggestion";
-import { ConfirmModal, PageWrapper, cn } from "./ui";
+import { ConfirmModal, LiquidOrbVisual, LiquidTankOrb, PageWrapper, cn } from "./ui";
 
 const safeEvalMath = (rawExpr) => {
   const normalized = String(rawExpr || "0")
@@ -124,6 +124,7 @@ const shiftIsoDate = (baseIso, deltaDays) => {
 
 export default function LiquidFillUpSheet() {
   const {
+    stats,
     fuelPrices,
     addFillUp,
     activeVehicleFillUps,
@@ -479,13 +480,8 @@ export default function LiquidFillUpSheet() {
     });
   }, [activeVehicleFillUps, maintenanceEntries]);
 
-  // Cockpit HUD tank gauge geometry
+  // Synced Tank Orb percentage
   const tankPct = Math.max(0, Math.min(100, Math.round(tankLevelAfter)));
-  const tankColor =
-    tankPct <= 20 ? "#ef4444" : tankPct <= 45 ? "#f59e0b" : "#10b981";
-  const tankArcMax = 131.95;
-  const tankDashOffset = (tankArcMax * (1 - tankPct / 100)).toFixed(2);
-  const tankNeedleDeg = ((tankPct / 100) * 180 - 90).toFixed(1);
 
   // Calendar grid generation
   const calendarDays = useMemo(() => {
@@ -703,46 +699,55 @@ export default function LiquidFillUpSheet() {
                 })}
               </div>
 
-              {/* Expense-Log Hero Display */}
-              <div className="py-1.5 text-center">
-                <p className="truncate text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                  {heroSub}
-                </p>
-                <div className="mt-1 inline-flex items-baseline gap-1.5">
-                  <span className="text-[40px] font-black leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
-                    {evaluatedValue}
-                  </span>
-                  <span className="text-sm font-extrabold text-emerald-500">
-                    {heroUnit}
-                  </span>
+              {/* Expense-Log Hero Display + Live Liquid Tank Orb */}
+              <div className="flex items-center justify-center gap-4 py-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMode("details")}
+                  aria-label={t("liquid_tank_level")}
+                  className="shrink-0 transition-transform active:scale-95"
+                >
+                  <LiquidOrbVisual value={tankPct} size="sm" />
+                </button>
+                <div className="min-w-0 text-center">
+                  <p className="truncate text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                    {heroSub}
+                  </p>
+                  <div className="mt-1 inline-flex items-baseline gap-1.5">
+                    <span className="text-[40px] font-black leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
+                      {evaluatedValue}
+                    </span>
+                    <span className="text-sm font-extrabold text-emerald-500">
+                      {heroUnit}
+                    </span>
+                  </div>
                 </div>
+              </div>
 
-                {/* Quick Pump Presets */}
-                <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+              <div className="flex flex-wrap justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handlePresetEgp(500)}
+                  className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                >
+                  +500 {t("currency")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePresetEgp(1000)}
+                  className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                >
+                  +1000 {t("currency")}
+                </button>
+                {activeVehicle?.tankCapacity && (
                   <button
                     type="button"
-                    onClick={() => handlePresetEgp(500)}
-                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                    onClick={handlePresetFull}
+                    className="rounded-full bg-cyan-500/15 px-3 py-1 text-[11px] font-bold text-cyan-700 active:scale-95 dark:text-cyan-400"
                   >
-                    +500 {t("currency")}
+                    Full {activeVehicle.tankCapacity}L
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handlePresetEgp(1000)}
-                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
-                  >
-                    +1000 {t("currency")}
-                  </button>
-                  {activeVehicle?.tankCapacity && (
-                    <button
-                      type="button"
-                      onClick={handlePresetFull}
-                      className="rounded-full bg-cyan-500/15 px-3 py-1 text-[11px] font-bold text-cyan-700 active:scale-95 dark:text-cyan-400"
-                    >
-                      Full {activeVehicle.tankCapacity}L
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
 
               {/* 4x4 Calculator Keypad (Expense-Log Key Order) */}
@@ -881,113 +886,15 @@ export default function LiquidFillUpSheet() {
                 </div>
               </div>
 
-              {/* [02] Cockpit HUD 180-deg Tank Gauge */}
-              <div className="relative rounded-2xl border border-slate-200/80 bg-slate-100/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-                {!activeVehicle?.tankCapacity && (
-                  <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-slate-900/60 p-4 text-center backdrop-blur-sm">
-                    <div>
-                      <p className="mb-2 text-xs font-bold text-white">
-                        {t("tank_capacity_required")}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => navigate("/settings")}
-                        className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white"
-                      >
-                        {t("settings")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <div className="flex items-center gap-3">
-                  <svg viewBox="0 0 120 72" className="h-14 w-24 shrink-0 overflow-visible">
-                    <path
-                      d="M 18 60 A 42 42 0 0 1 102 60"
-                      fill="none"
-                      stroke="currentColor"
-                      className="text-slate-300 dark:text-white/15"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M 18 60 A 42 42 0 0 1 102 60"
-                      fill="none"
-                      stroke={tankColor}
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={tankArcMax}
-                      strokeDashoffset={tankDashOffset}
-                      style={{ transition: "stroke-dashoffset 0.18s ease, stroke 0.18s ease" }}
-                    />
-                    <g
-                      style={{
-                        transform: `rotate(${tankNeedleDeg}deg)`,
-                        transformOrigin: "60px 60px",
-                        transition: "transform 0.2s cubic-bezier(0.22,1,0.36,1)",
-                      }}
-                    >
-                      <polygon points="58,60 60,22 62,60" fill="#06b6d4" />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="4.5"
-                        fill="#fff"
-                        stroke={tankColor}
-                        strokeWidth="2"
-                      />
-                    </g>
-                    <text x="14" y="70" fontSize="8" fontWeight="700" fill="#94a3b8">
-                      E
-                    </text>
-                    <text x="100" y="70" fontSize="8" fontWeight="700" fill="#94a3b8">
-                      F
-                    </text>
-                  </svg>
-
-                  <div className="flex-1 space-y-1.5">
-                    <div className="flex items-baseline justify-between">
-                      <span
-                        className="text-lg font-black tabular-nums"
-                        style={{ color: tankColor }}
-                      >
-                        {tankPct}%
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                        {((tankCap * tankPct) / 100).toFixed(1)} / {tankCap} L
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="5"
-                      value={tankPct}
-                      onChange={(e) => setTankLevelAfter(Number(e.target.value))}
-                      className="hud-range w-full cursor-pointer bg-slate-300 dark:bg-white/15"
-                      style={{
-                        background: `linear-gradient(to right, ${tankColor} 0%, ${tankColor} ${tankPct}%, rgba(148,163,184,0.28) ${tankPct}%, rgba(148,163,184,0.28) 100%)`,
-                      }}
-                    />
-                    <div className="grid grid-cols-4 gap-1">
-                      {[25, 50, 75, 100].map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          onClick={() => setTankLevelAfter(p)}
-                          className={cn(
-                            "rounded-lg py-1 text-[10px] font-bold",
-                            tankPct === p
-                              ? "bg-emerald-500 text-white"
-                              : "bg-white/80 text-slate-500 dark:bg-white/5 dark:text-slate-400",
-                          )}
-                        >
-                          {p === 100 ? "Full" : `${p}%`}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* [01] iOS 26 Dual-Wave Liquid Tank Orb */}
+              <LiquidTankOrb
+                value={tankLevelAfter}
+                onChange={setTankLevelAfter}
+                tankCapacity={activeVehicle?.tankCapacity}
+                avgKmPerLiter={stats?.avgKmPerLiter || 0}
+                disabled={!activeVehicle?.tankCapacity}
+                onRequireCapacity={() => navigate("/settings")}
+              />
 
               {/* Station Beside Note (2-col) + Suggested Notes */}
               <div className="space-y-2">

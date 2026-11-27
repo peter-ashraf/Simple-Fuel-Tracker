@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { Trash, MapPin, Pencil } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import { calculateTripMetrics } from '../utils/calculations';
-import { ConfirmModal, Input, Label, FuelGaugeSlider, cn } from './ui';
+import { ConfirmModal, Input, Label, FuelGaugeSlider, LiquidTankOrb, cn } from './ui';
 import { formatTo2Decimals } from '../utils/formatting';
 import { calculateEfficiencyThresholds, getEfficiencyTextClass } from '../utils/efficiencyThresholds';
 import { useUIStyle } from '../hooks/useUIStyle';
+import { useFuel } from '../hooks/useFuelContext';
 import './HistoryCard.css';
 import { useTranslation } from 'react-i18next';
 
 export default function HistoryCard({ fill, index, fillUps, onDelete, onUpdate }) {
   const { t, i18n } = useTranslation();
   const { isLiquid } = useUIStyle();
+  const { activeVehicle, stats } = useFuel();
   const [isFlipped, setIsFlipped] = useState(false);
   const [isInlineEditing, setIsInlineEditing] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -274,12 +276,12 @@ export default function HistoryCard({ fill, index, fillUps, onDelete, onUpdate }
             </div>
 
             {showPartialSlider && (
-              <div className="rounded-2xl bg-slate-100 p-3 dark:bg-white/[0.04]">
-                <FuelGaugeSlider
-                  value={editForm.tankLevelAfter}
-                  onChange={(val) => setEditForm({ ...editForm, tankLevelAfter: val })}
-                />
-              </div>
+              <LiquidTankOrb
+                value={editForm.tankLevelAfter}
+                onChange={(val) => setEditForm({ ...editForm, tankLevelAfter: val })}
+                tankCapacity={activeVehicle?.tankCapacity}
+                avgKmPerLiter={stats?.avgKmPerLiter || 0}
+              />
             )}
           </div>
         )}

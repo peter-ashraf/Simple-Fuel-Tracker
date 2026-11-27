@@ -109,6 +109,19 @@ export function UIStyleProvider({ children }) {
     setUiStyleRaw("liquid");
   }, [setHasTriedNewUI, setIntroSeen, setUiStyleRaw]);
 
+  const previewIntroModal = useCallback(() => {
+    setIntroSeen(false);
+  }, [setIntroSeen]);
+
+  const previewWeeklyBanner = useCallback(() => {
+    const now = Date.now();
+    setUiStyleRaw("classic");
+    setIntroSeen(true);
+    setHasTriedNewUI(false);
+    setNextNudgeAt(now - 1000);
+    setNowMs(now);
+  }, [setHasTriedNewUI, setIntroSeen, setNextNudgeAt, setUiStyleRaw]);
+
   return (
     <UIStyleContext.Provider
       value={{
@@ -124,6 +137,8 @@ export function UIStyleProvider({ children }) {
         acceptIntroTryLiquid,
         snoozeWeeklyBanner,
         tryLiquidFromBanner,
+        previewIntroModal,
+        previewWeeklyBanner,
       }}
     >
       {children}
@@ -148,6 +163,8 @@ export function useUIStyle() {
       acceptIntroTryLiquid: () => {},
       snoozeWeeklyBanner: () => {},
       tryLiquidFromBanner: () => {},
+      previewIntroModal: () => {},
+      previewWeeklyBanner: () => {},
     };
   }
   return ctx;

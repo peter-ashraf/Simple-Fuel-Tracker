@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Warning, Trash, WarningCircle } from '@phosphor-icons/react';
+import { useUIStyle } from '../../hooks/useUIStyle';
 import { cn } from './index';
 
 const MotionDiv = motion.div;
@@ -15,6 +16,7 @@ export const Modal = ({
   closeOnBackdrop = true,
   footer
 }) => {
+  const { isLiquid } = useUIStyle();
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -59,7 +61,10 @@ export const Modal = ({
               duration: 0.2 
             }}
             className={cn(
-              "relative w-full glass-card rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col",
+              "relative w-full glass-card shadow-2xl max-h-[90vh] flex flex-col",
+              isLiquid
+                ? "rounded-[28px]"
+                : "rounded-2xl border border-slate-200 dark:border-slate-800",
               sizeClasses[size]
             )}
           >

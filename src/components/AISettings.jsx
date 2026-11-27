@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Card } from "./ui";
 import { Sparkle, CheckCircle, WarningCircle, ArrowClockwise, ChartLine, Gauge, CurrencyDollar, Drop, Wrench, CaretDown, Check } from "@phosphor-icons/react";
 import { aiService } from "../services/aiService";
-import { useTranslation } from "react-i18next";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useUIStyle } from "../hooks/useUIStyle";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 export default function AISettings() {
-  const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [testStatus, setTestStatus] = useState("idle"); // idle, loading, success, error
   const [testResult, setTestResult] = useState("");
   const [isTesting, setIsTesting] = useState(false);
@@ -63,11 +63,9 @@ export default function AISettings() {
     }
   };
 
-  const currentLanguage = i18n.language.startsWith("ar") ? "ar" : "en";
-
   return (
     <section className="pt-4">
-      <h3 className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
+      <h3 className={`text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2 ms-1 ${isLiquid ? "text-cyan-600 dark:text-cyan-400" : "text-purple-600 dark:text-purple-400"}`}>
         <Sparkle weight="duotone" className="w-4 h-4" /> AI Configuration
       </h3>
       <Card className="px-5 py-6 space-y-4">
@@ -84,7 +82,11 @@ export default function AISettings() {
           type="button"
           onClick={handleTestConnection}
           disabled={isTesting}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-500 hover:bg-purple-400 px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 shadow-lg shadow-purple-500/20"
+          className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 shadow-lg ${
+            isLiquid
+              ? "cta-shimmer bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-cyan-500/20"
+              : "bg-purple-500 hover:bg-purple-400 shadow-purple-500/20"
+          }`}
         >
           {isTesting ? (
             <>
@@ -220,7 +222,7 @@ export default function AISettings() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Drop weight="duotone" className="h-4 w-4 text-purple-500" />
+                <Drop weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Fuel Usage</p>
               </div>
               <button
@@ -244,7 +246,7 @@ export default function AISettings() {
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Gauge weight="duotone" className="h-4 w-4 text-purple-500" />
+                <Gauge weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Average Mileage</p>
               </div>
               <button
@@ -268,7 +270,7 @@ export default function AISettings() {
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <CurrencyDollar weight="duotone" className="h-4 w-4 text-purple-500" />
+                <CurrencyDollar weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Average Cost</p>
               </div>
               <button
@@ -292,7 +294,7 @@ export default function AISettings() {
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <ChartLine weight="duotone" className="h-4 w-4 text-purple-500" />
+                <ChartLine weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Price Trends</p>
               </div>
               <button
@@ -316,7 +318,7 @@ export default function AISettings() {
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Gauge weight="duotone" className="h-4 w-4 text-purple-500" />
+                <Gauge weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Efficiency</p>
               </div>
               <button
@@ -340,7 +342,7 @@ export default function AISettings() {
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Wrench weight="duotone" className="h-4 w-4 text-purple-500" />
+                <Wrench weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
                 <p className="text-sm text-slate-700 dark:text-slate-300">Maintenance</p>
               </div>
               <button

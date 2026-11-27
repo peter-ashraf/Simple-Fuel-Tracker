@@ -39,6 +39,7 @@ import { serviceHistoryPdf } from "../services/serviceHistoryPdf";
 import {
   Card,
   ConfirmModal,
+  LiquidToolsHeader,
   Modal,
   Input,
   Label,
@@ -46,6 +47,8 @@ import {
   IconPicker,
   ICON_MAP_DATA,
 } from "./ui";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { IS_LOCAL_SANDBOX } from "../config/sandboxConfig";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -141,6 +144,7 @@ export default function Maintenance() {
   } = useFuel();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const { notificationsEnabled } = useNotifications();
 
   const [activeTab, setActiveTab] = useState("overview"); // overview, history, settings
@@ -804,25 +808,65 @@ export default function Maintenance() {
     : pdfSystemIds.map((id) => translateSystemName(activeMaintenanceSystems.find((system) => system.id === id)?.name || id)).join(", ");
 
   return (
-    <div className="fixed inset-x-0 bottom-24 top-20 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5">
-      <div className="z-30 -mx-1 shrink-0 space-y-5 bg-white/95 px-1 pb-4 pt-1 backdrop-blur-xl dark:bg-black/95">
+    <div
+      className={cn(
+        "fixed inset-x-0 bottom-24 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5",
+        IS_LOCAL_SANDBOX
+          ? isLiquid
+            ? "top-[calc(7.2rem+env(safe-area-inset-top))]"
+            : "top-[calc(7.5rem+env(safe-area-inset-top))]"
+          : isLiquid
+            ? "top-[calc(4.4rem+env(safe-area-inset-top))]"
+            : "top-20",
+      )}
+    >
+      <div
+        className={cn(
+          "z-30 -mx-1 shrink-0 space-y-4 px-1 pb-4 pt-1",
+          isLiquid
+            ? "bg-transparent"
+            : "bg-white/95 backdrop-blur-xl dark:bg-black/95",
+        )}
+      >
+        <LiquidToolsHeader />
         <div>
-          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2
+            className={cn(
+              "font-black text-slate-900 dark:text-white tracking-tight",
+              isLiquid ? "text-2xl" : "text-3xl",
+            )}
+          >
             {t("maintenance")}
           </h2>
         </div>
 
-        <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl relative z-20">
+        <div
+          className={cn(
+            "flex gap-2 p-1 rounded-2xl relative z-20",
+            isLiquid ? "lg-surface" : "bg-slate-100 dark:bg-slate-900/50",
+          )}
+        >
           {["overview", "history", "settings"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold capitalize transition-all ${activeTab === tab ? "text-slate-900 dark:text-white" : "text-slate-500"}`}
+              className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold capitalize transition-all ${
+                activeTab === tab
+                  ? isLiquid
+                    ? "text-white"
+                    : "text-slate-900 dark:text-white"
+                  : "text-slate-500"
+              }`}
             >
               {activeTab === tab && (
                 <Motion.div
                   layoutId="maintenanceActiveTab"
-                  className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-sm"
+                  className={cn(
+                    "absolute inset-0 rounded-xl shadow-sm",
+                    isLiquid
+                      ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
+                      : "bg-white dark:bg-slate-800",
+                  )}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -905,7 +949,14 @@ export default function Maintenance() {
             exit={{ opacity: 0, x: 10 }}
             className="space-y-6"
           >
-            <div className="p-3 bg-white dark:bg-white/[0.03] rounded-3xl border border-slate-200 dark:border-slate-700/50">
+            <div
+              className={cn(
+                "p-3 rounded-3xl",
+                isLiquid
+                  ? "lg-surface"
+                  : "bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-slate-700/50",
+              )}
+            >
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <MagnifyingGlass

@@ -5,6 +5,13 @@ const SW_CLEANUP_FLAG = "__sft_sandbox_sw_cleanup__";
 
 function seedSandboxDataIfEmpty() {
   try {
+    if (!window.localStorage.getItem("fueltracker-sandbox-seed-v2")) {
+      window.localStorage.setItem("fueltracker-sandbox-seed-v2", "1");
+      window.localStorage.setItem("fueltracker-ui-style-v1", JSON.stringify("liquid"));
+      window.localStorage.setItem("fueltracker-ui-v2-intro-seen-v1", JSON.stringify(true));
+      window.localStorage.setItem("fueltracker-ui-v2-tried-v1", JSON.stringify(true));
+    }
+
     if (window.localStorage.getItem("fueltracker-vehicles-v2")) return;
 
     const verId = "sandbox-verna-uuid";
@@ -50,6 +57,13 @@ function seedSandboxDataIfEmpty() {
       { id: "maint-brake-1", type: "brake_pads", vehicleId: verId, performedAtODO: 175000, odometer: 175000, intervalKm: 25000, distance: 25000, safetyMarginKm: 3000, safety: 3000, nextDueODO: 200000, cost: 2600, notes: "Front ceramic pads", date: isoDaysAgo(38).slice(0, 10), timestamp: isoDaysAgo(38) },
     ];
 
+    window.localStorage.setItem("fueltracker-ui-style-v1", JSON.stringify("liquid"));
+    window.localStorage.setItem("fueltracker-ui-v2-intro-seen-v1", JSON.stringify(true));
+    window.localStorage.setItem("fueltracker-ui-v2-tried-v1", JSON.stringify(true));
+    window.localStorage.setItem("fueltracker-sandbox-seed-v2", "1");
+    window.localStorage.setItem("fueltracker-ui-style-v1", JSON.stringify("liquid"));
+    window.localStorage.setItem("fueltracker-ui-v2-intro-seen-v1", JSON.stringify(true));
+    window.localStorage.setItem("fueltracker-ui-v2-tried-v1", JSON.stringify(true));
     window.localStorage.setItem("fueltracker-vehicles-v2", JSON.stringify(vehicles));
     window.localStorage.setItem("fueltracker-active-vehicle-v2", JSON.stringify(verId));
     window.localStorage.setItem("fueltracker-fillups-v2", JSON.stringify(fillUps));

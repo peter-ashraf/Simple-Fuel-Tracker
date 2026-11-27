@@ -15,6 +15,7 @@ export function UIRolloutIntroModal({ blocked = false }) {
     <Modal
       isOpen={shouldShowIntroModal && !blocked}
       onClose={dismissIntroKeepClassic}
+      closeOnBackdrop={false}
       title={t("ui_update_title")}
       size="sm"
     >

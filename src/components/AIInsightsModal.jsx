@@ -148,9 +148,11 @@ export default function AIInsightsModal() {
   };
 
   useEffect(() => {
-    const onOpenCopilot = () => {
+    const onOpenCopilot = (event) => {
+      const nextMode =
+        event?.detail && "mode" in event.detail ? event.detail.mode : "chat";
       setIsOpen(true);
-      setSelectedMode("chat");
+      setSelectedMode(nextMode);
       setResultText("");
       setError("");
     };

@@ -384,7 +384,8 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isLiquid } = useUIStyle();
+  const { isLiquid, setUIStyle, previewIntroModal, previewWeeklyBanner } =
+    useUIStyle();
   const cn = (...classes) => classes.filter(Boolean).join(" ");
 
   // Auth state
@@ -712,20 +713,51 @@ export default function App() {
         )}
       >
         {IS_LOCAL_SANDBOX && (
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-            <span className="truncate">
-              SANDBOX · NO SIGN-IN · ISOLATED LOCAL DATA
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                window.localStorage.clear();
-                window.location.reload();
-              }}
-              className="shrink-0 rounded-lg bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold hover:bg-amber-500/30"
-            >
-              Reset Demo
-            </button>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+            <span className="truncate font-extrabold">SANDBOX · NO SIGN-IN</span>
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setUIStyle(isLiquid ? "classic" : "liquid")}
+                className="rounded-lg bg-emerald-500 px-2 py-0.5 font-extrabold text-white transition active:scale-95"
+              >
+                UI: {isLiquid ? "Liquid" : "Classic"}
+              </button>
+              <button
+                type="button"
+                onClick={previewIntroModal}
+                className="rounded-lg bg-amber-500/20 px-2 py-0.5 font-extrabold hover:bg-amber-500/30"
+              >
+                Intro Popup
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  previewWeeklyBanner();
+                  navigate("/");
+                }}
+                className="rounded-lg bg-amber-500/20 px-2 py-0.5 font-extrabold hover:bg-amber-500/30"
+              >
+                +7d Banner
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  window.localStorage.clear();
+                  try {
+                    window.indexedDB?.deleteDatabase?.(
+                      "simple-fuel-tracker-vehicle-images-sandbox",
+                    );
+                  } catch {
+                    // Ignore IDB cleanup errors
+                  }
+                  window.location.reload();
+                }}
+                className="rounded-lg bg-amber-500/20 px-2 py-0.5 font-extrabold hover:bg-amber-500/30"
+              >
+                Reset Demo
+              </button>
+            </div>
           </div>
         )}
         <Suspense fallback={<PageLoading />}>
@@ -790,7 +822,11 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        className={
+                          isLiquid
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        }
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -830,7 +866,11 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        className={
+                          isLiquid
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        }
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -907,7 +947,11 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        className={
+                          isLiquid
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        }
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -944,7 +988,11 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        className={
+                          isLiquid
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
+                        }
                         transition={{
                           type: "spring",
                           stiffness: 380,

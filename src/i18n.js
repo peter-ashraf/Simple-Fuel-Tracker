@@ -381,7 +381,12 @@ const resources = {
       "aurora_ai_brief": "Aurora AI Brief",
       "open_copilot": "Open Copilot",
       "today": "Today",
-      "yesterday": "Yesterday"
+      "yesterday": "Yesterday",
+      "liquid_tank_level": "Liquid Tank Level",
+      "tank_short": "Tank",
+      "partial_fill_label": "Partial fill",
+      "full_tank_label": "Full tank",
+      "ask_aurora_copilot": "Ask Aurora Copilot (Chat · Voice · Insights · Report)"
     }
   },
   ar: {
@@ -743,7 +748,12 @@ const resources = {
       "aurora_ai_brief": "ملخص أورورا",
       "open_copilot": "فتح المساعد",
       "today": "اليوم",
-      "yesterday": "أمس"
+      "yesterday": "أمس",
+      "liquid_tank_level": "مستوى الوقود",
+      "tank_short": "التانك",
+      "partial_fill_label": "تفويلة جزئية",
+      "full_tank_label": "تانك ممتلئ",
+      "ask_aurora_copilot": "اسأل مساعد أورورا (دردشة · صوت · تحليلات · تقرير)"
     }
   }
 };

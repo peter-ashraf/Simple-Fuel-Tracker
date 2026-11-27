@@ -18,7 +18,7 @@ import {
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Card, Input, Label, PageWrapper, cn } from './ui';
+import { Card, Input, Label, LiquidToolsHeader, PageWrapper, cn } from './ui';
 import { useFuel } from '../hooks/useFuelContext';
 import { compareTyreSizes, validateTyreDimensions, commonTyreSizes, formatTyreSize } from '../utils/tyreCalculator';
 import TyreComparisonHistory from './TyreComparisonHistory';
@@ -101,6 +101,7 @@ export default function TyreCalculator() {
       )}
 
       <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-56")}>
+        <LiquidToolsHeader />
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <Tire weight="duotone" className="w-6 h-6 text-emerald-500" /> {t('tyre_calculator')}

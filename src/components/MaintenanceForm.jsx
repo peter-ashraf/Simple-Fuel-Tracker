@@ -5,12 +5,14 @@ import { useFuel } from '../hooks/useFuelContext';
 import { Input, Label, Card, PageWrapper, cn } from './ui';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useUIStyle } from '../hooks/useUIStyle';
 
 export default function MaintenanceForm() {
   const { addMaintenanceEntry, maintenanceSettings, maintenanceSystems, getCategoryById } = useFuel();
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const isRtl = i18n.language.startsWith('ar');
   
   const queryParams = new URLSearchParams(location.search);
@@ -121,7 +123,7 @@ export default function MaintenanceForm() {
 
   return (
     <>
-      {createPortal(
+      {!isLiquid && createPortal(
         <div className="fixed-button-container">
           <div className="max-w-lg mx-auto flex gap-3">
             <button type="button" onClick={() => navigate('/maintenance')} className="flex-1 px-6 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold h-[64px] rounded-[1.5rem] flex items-center justify-center gap-2 transition-all">
@@ -146,7 +148,7 @@ export default function MaintenanceForm() {
           </div>
         </div>
 
-        <div className="pb-24">
+        <div className={cn(isLiquid ? "pb-8 space-y-4" : "pb-24")}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <Card className="p-6">
               <div className="space-y-6">
@@ -179,6 +181,28 @@ export default function MaintenanceForm() {
               </div>
             </Card>
           </form>
+
+          {isLiquid && (
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigate('/maintenance')}
+                className="lg-surface col-span-1 flex items-center justify-center gap-1.5 rounded-2xl py-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98]"
+              >
+                <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
+                <span>{t('cancel')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!performedAtODO || !intervalKm}
+                className="cta-shimmer col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50"
+              >
+                <Plus weight="bold" className="h-4 w-4" />
+                <span>{t('save')} {getCategoryLabel(selectedCategory)}</span>
+              </button>
+            </div>
+          )}
         </div>
       </PageWrapper>
     </>

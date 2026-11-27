@@ -94,6 +94,8 @@ Label.displayName = "Label"
 export { Modal, ConfirmModal } from './Modal';
 export { IconPicker, ICON_MAP_DATA } from './IconPicker';
 export { FuelGaugeSlider } from './FuelGaugeSlider';
+export { LiquidTankOrb, LiquidOrbVisual } from './LiquidTankOrb';
+export { LiquidToolsHeader } from './LiquidToolsHeader';
 
 export const PageWrapper = ({ children, className }) => (
   <motion.div

@@ -46,6 +46,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useTranslation } from "react-i18next";
 import { authService } from "../services/authService";
 import { refreshLocalStorageState } from "../hooks/useLocalStorage";
+import { IS_LOCAL_SANDBOX } from "../config/sandboxConfig";
 
 const MotionDiv = motion.div;
 const MIN_APP_UPDATE_CHECK_MS = 900;
@@ -931,7 +932,18 @@ export default function Settings() {
     "Unknown vehicle";
 
   return (
-    <div className={cn("fixed inset-x-0 bottom-24 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5", isLiquid ? "top-[calc(4.2rem+env(safe-area-inset-top))]" : "top-20")}>
+    <div
+      className={cn(
+        "fixed inset-x-0 bottom-24 mx-auto flex w-full max-w-lg flex-col overflow-hidden px-5",
+        IS_LOCAL_SANDBOX
+          ? isLiquid
+            ? "top-[calc(7.2rem+env(safe-area-inset-top))]"
+            : "top-[calc(7.5rem+env(safe-area-inset-top))]"
+          : isLiquid
+            ? "top-[calc(4.2rem+env(safe-area-inset-top))]"
+            : "top-20",
+      )}
+    >
       <div
         className={cn(
           "z-30 -mx-1 shrink-0 space-y-5 px-1 pb-4 pt-1",
@@ -1017,7 +1029,7 @@ export default function Settings() {
       {activeSettingsSection === "vehicles" && (
         <>
       <section>
-        <h3 className="text-xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
+        <h3 className={cn("text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2 ms-1", isLiquid ? "text-emerald-600 dark:text-emerald-400" : "text-blue-500 dark:text-blue-400")}>
           <Car weight="duotone" className="w-4 h-4" /> {t("your_garage")}
         </h3>
 
@@ -1028,7 +1040,9 @@ export default function Settings() {
               className={cn(
                 "glass-card group p-4 rounded-xl flex items-center justify-between shadow-sm dark:shadow-none border-slate-200 dark:border-slate-800",
                 v.id === selectedVehicleId &&
-                  "border-blue-500/50 bg-blue-50 dark:bg-blue-500/5",
+                  (isLiquid
+                    ? "ring-1 ring-emerald-500/60 bg-emerald-500/10 dark:bg-emerald-500/10"
+                    : "border-blue-500/50 bg-blue-50 dark:bg-blue-500/5"),
               )}
             >
               {editingVehicleId === v.id ? (
@@ -1125,7 +1139,7 @@ export default function Settings() {
                   onClick={() => setSelectedVehicleId(v.id)}
                 >
                   <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${v.id === selectedVehicleId ? "border-blue-500 bg-blue-500 text-white" : "border-slate-300 dark:border-slate-700"}`}
+                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${v.id === selectedVehicleId ? (isLiquid ? "border-emerald-500 bg-emerald-500 text-white" : "border-blue-500 bg-blue-500 text-white") : "border-slate-300 dark:border-slate-700"}`}
                   >
                     {v.id === selectedVehicleId && (
                       <Check weight="duotone" className="w-3 h-3" />
@@ -1143,12 +1157,29 @@ export default function Settings() {
                       </span>
                     )}
                   </div>
+                  {isLiquid && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedVehicleId(v.id);
+                        setPhotoStudioOpen(true);
+                      }}
+                      aria-label={t("photo_studio")}
+                      className="ms-auto rounded-lg bg-emerald-500/15 p-1.5 text-emerald-600 transition-colors hover:bg-emerald-500/25 dark:text-emerald-400"
+                    >
+                      <Camera weight="duotone" className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       startEditing(v);
                     }}
-                    className="text-slate-400 hover:text-blue-400 p-1 opacity-40 group-hover:opacity-100 transition-opacity md:opacity-40 ms-auto"
+                    className={cn(
+                      "text-slate-400 hover:text-blue-400 p-1 opacity-40 group-hover:opacity-100 transition-opacity md:opacity-40",
+                      !isLiquid && "ms-auto",
+                    )}
                   >
                     <Pencil weight="duotone" className="w-3.5 h-3.5" />
                   </button>
@@ -1185,7 +1216,12 @@ export default function Settings() {
           <button
             type="submit"
             disabled={!newVehicleName}
-            className="bg-blue-500 hover:bg-blue-400 disabled:opacity-50 text-slate-950 px-5 rounded-2xl font-bold transition flex items-center justify-center"
+            className={cn(
+              "disabled:opacity-50 px-5 rounded-2xl font-bold transition flex items-center justify-center",
+              isLiquid
+                ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg shadow-emerald-500/20"
+                : "bg-blue-500 hover:bg-blue-400 text-slate-950",
+            )}
           >
             <Plus weight="duotone" className="w-5 h-5" />
           </button>
@@ -1226,7 +1262,14 @@ export default function Settings() {
                     <span>{t("photo_studio")}</span>
                   </button>
                   {activeVehicleForm.tankCapacity && (
-                    <span className="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-lg">
+                    <span
+                      className={cn(
+                        "text-xs font-bold px-2 py-1 rounded-lg",
+                        isLiquid
+                          ? "text-cyan-600 dark:text-cyan-400 bg-cyan-500/15"
+                          : "text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30",
+                      )}
+                    >
                       {activeVehicleForm.tankCapacity}
                       {t("liters_abbr")} {t("tank_capacity")}
                     </span>
@@ -1262,7 +1305,7 @@ export default function Settings() {
                   </div>
                 ))}
                 <div className="flex flex-col">
-                  <Label className="text-[10px] mb-1.5 h-4 text-blue-600 dark:text-blue-400 font-bold">
+                  <Label className={cn("text-[10px] mb-1.5 h-4 font-bold", isLiquid ? "text-cyan-600 dark:text-cyan-400" : "text-blue-600 dark:text-blue-400")}>
                     {t("liters")}
                   </Label>
                   <Input
@@ -1275,7 +1318,7 @@ export default function Settings() {
                         tankCapacity: parseFloat(e.target.value) || "",
                       }))
                     }
-                    className="py-2 px-2 text-xs h-10 bg-blue-50/50 dark:bg-blue-900/10"
+                    className={cn("py-2 px-2 text-xs h-10", !isLiquid && "bg-blue-50/50 dark:bg-blue-900/10")}
                   />
                 </div>
               </div>
@@ -1331,7 +1374,7 @@ export default function Settings() {
 
       {/* Language Section */}
       <section className="pt-4">
-        <h3 className="text-xs font-bold text-orange-500 dark:text-orange-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
+        <h3 className={cn("text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2 ms-1", isLiquid ? "text-emerald-600 dark:text-emerald-400" : "text-orange-500 dark:text-orange-400")}>
           <Globe weight="duotone" className="w-4 h-4" /> {t("language")}
         </h3>
         <Card className="px-5 py-6">
@@ -1348,14 +1391,21 @@ export default function Settings() {
                 }}
                 className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   currentLanguage === lang.id
-                    ? "text-slate-900 dark:text-white"
+                    ? isLiquid
+                      ? "text-white"
+                      : "text-slate-900 dark:text-white"
                     : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                 }`}
               >
                 {currentLanguage === lang.id && (
                   <MotionDiv
                     layoutId="settingsLangTab"
-                    className="absolute inset-0 bg-white dark:bg-orange-500 rounded-xl shadow-sm"
+                    className={cn(
+                      "absolute inset-0 rounded-xl shadow-sm",
+                      isLiquid
+                        ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
+                        : "bg-white dark:bg-orange-500",
+                    )}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
@@ -1367,7 +1417,7 @@ export default function Settings() {
       </section>
 
       <section className="pt-4">
-        <h3 className="text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
+        <h3 className={cn("text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2 ms-1", isLiquid ? "text-cyan-600 dark:text-cyan-400" : "text-indigo-500 dark:text-indigo-400")}>
           <Palette weight="duotone" className="w-4 h-4" /> {t("theme_prefs")}
         </h3>
         <Card className="px-5 py-6">
@@ -1378,14 +1428,21 @@ export default function Settings() {
                 onClick={() => setTheme(t_id)}
                 className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold capitalize transition-all ${
                   theme === t_id
-                    ? "text-slate-900 dark:text-white"
+                    ? isLiquid
+                      ? "text-white"
+                      : "text-slate-900 dark:text-white"
                     : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                 }`}
               >
                 {theme === t_id && (
                   <MotionDiv
                     layoutId="settingsThemeTab"
-                    className="absolute inset-0 bg-white dark:bg-indigo-500 rounded-xl shadow-sm"
+                    className={cn(
+                      "absolute inset-0 rounded-xl shadow-sm",
+                      isLiquid
+                        ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
+                        : "bg-white dark:bg-indigo-500",
+                    )}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
@@ -1478,7 +1535,12 @@ export default function Settings() {
             type="button"
             onClick={handleManualAppUpdateCheck}
             disabled={isCheckingAppUpdate}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-slate-950"
+            className={cn(
+              "flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
+              isLiquid
+                ? "cta-shimmer bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg shadow-emerald-500/25"
+                : "bg-slate-900 text-white dark:bg-white dark:text-slate-950",
+            )}
           >
             <ArrowClockwise
               weight="duotone"
