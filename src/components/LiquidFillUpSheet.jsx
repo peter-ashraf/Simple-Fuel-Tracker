@@ -22,7 +22,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { gasStationService } from "../services/gasStationService";
 import { calculateTripMetrics } from "../utils/calculations";
 import { StationSuggestion } from "./StationSuggestion";
-import { ConfirmModal, LiquidOrbVisual, LiquidTankOrb, PageWrapper, cn } from "./ui";
+import { ConfirmModal, LiquidTankOrb, PageWrapper, cn } from "./ui";
 
 const safeEvalMath = (rawExpr) => {
   const normalized = String(rawExpr || "0")
@@ -181,7 +181,6 @@ export default function LiquidFillUpSheet() {
   const recRef = useRef(null);
 
   const price = Number(fuelPrices[selectedFuelType] || 0);
-  const tankCap = Number(activeVehicle?.tankCapacity || 45);
   const hasOperator = /[+\-×÷*/]/.test(expr.slice(1));
   const evaluatedValue = useMemo(() => safeEvalMath(expr), [expr]);
 
@@ -207,7 +206,7 @@ export default function LiquidFillUpSheet() {
     [fuelPrices, initialOdo, odometer, quickText],
   );
 
-  // Sync target expression into fill-up values
+  // Sync target expression into fill-up values (tankLevelAfter remains independent of liters/EGP)
   const applyValueForTarget = (target, rawValue, grade = selectedFuelType) => {
     const p = Number(fuelPrices[grade] || 0);
     if (target === "egp") {
@@ -215,21 +214,11 @@ export default function LiquidFillUpSheet() {
       if (p > 0) {
         const nextL = rawValue > 0 ? rawValue / p : 0;
         setLiters(nextL > 0 ? nextL.toFixed(2) : "");
-        if (nextL > 0 && activeVehicle?.tankCapacity) {
-          setTankLevelAfter(
-            Math.min(100, Math.max(5, Math.round((nextL / tankCap) * 100 / 5) * 5)),
-          );
-        }
       }
     } else if (target === "liters") {
       setLiters(rawValue > 0 ? rawValue.toFixed(2) : "");
       if (p > 0) {
         setMoneySpent(rawValue > 0 ? (rawValue * p).toFixed(2) : "");
-      }
-      if (rawValue > 0 && activeVehicle?.tankCapacity) {
-        setTankLevelAfter(
-          Math.min(100, Math.max(5, Math.round((rawValue / tankCap) * 100 / 5) * 5)),
-        );
       }
     } else {
       setOdometer(rawValue > 0 ? String(Math.round(rawValue)) : "");
@@ -283,14 +272,6 @@ export default function LiquidFillUpSheet() {
     setEntryTarget("egp");
     setExpr(String(amt));
     applyValueForTarget("egp", amt);
-  };
-
-  const handlePresetFull = () => {
-    if (!activeVehicle?.tankCapacity) return;
-    setEntryTarget("liters");
-    setExpr(String(activeVehicle.tankCapacity));
-    applyValueForTarget("liters", Number(activeVehicle.tankCapacity));
-    setTankLevelAfter(100);
   };
 
   const handleDetectStation = async () => {
@@ -479,9 +460,6 @@ export default function LiquidFillUpSheet() {
       return nextDue > 0 && currentOdo >= alertOdo && performed < currentOdo;
     });
   }, [activeVehicleFillUps, maintenanceEntries]);
-
-  // Synced Tank Orb percentage
-  const tankPct = Math.max(0, Math.min(100, Math.round(tankLevelAfter)));
 
   // Calendar grid generation
   const calendarDays = useMemo(() => {
@@ -699,55 +677,37 @@ export default function LiquidFillUpSheet() {
                 })}
               </div>
 
-              {/* Expense-Log Hero Display + Live Liquid Tank Orb */}
-              <div className="flex items-center justify-center gap-4 py-1.5">
-                <button
-                  type="button"
-                  onClick={() => setMode("details")}
-                  aria-label={t("liquid_tank_level")}
-                  className="shrink-0 transition-transform active:scale-95"
-                >
-                  <LiquidOrbVisual value={tankPct} size="sm" />
-                </button>
-                <div className="min-w-0 text-center">
-                  <p className="truncate text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                    {heroSub}
-                  </p>
-                  <div className="mt-1 inline-flex items-baseline gap-1.5">
-                    <span className="text-[40px] font-black leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
-                      {evaluatedValue}
-                    </span>
-                    <span className="text-sm font-extrabold text-emerald-500">
-                      {heroUnit}
-                    </span>
-                  </div>
+              {/* Expense-Log Hero Display */}
+              <div className="py-1.5 text-center">
+                <p className="truncate text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                  {heroSub}
+                </p>
+                <div className="mt-1 inline-flex items-baseline gap-1.5">
+                  <span className="text-[40px] font-black leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
+                    {evaluatedValue}
+                  </span>
+                  <span className="text-sm font-extrabold text-emerald-500">
+                    {heroUnit}
+                  </span>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap justify-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handlePresetEgp(500)}
-                  className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
-                >
-                  +500 {t("currency")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handlePresetEgp(1000)}
-                  className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
-                >
-                  +1000 {t("currency")}
-                </button>
-                {activeVehicle?.tankCapacity && (
+                {/* Quick Pump Presets */}
+                <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
                   <button
                     type="button"
-                    onClick={handlePresetFull}
-                    className="rounded-full bg-cyan-500/15 px-3 py-1 text-[11px] font-bold text-cyan-700 active:scale-95 dark:text-cyan-400"
+                    onClick={() => handlePresetEgp(500)}
+                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
                   >
-                    Full {activeVehicle.tankCapacity}L
+                    +500 {t("currency")}
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => handlePresetEgp(1000)}
+                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                  >
+                    +1000 {t("currency")}
+                  </button>
+                </div>
               </div>
 
               {/* 4x4 Calculator Keypad (Expense-Log Key Order) */}

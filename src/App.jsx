@@ -125,7 +125,7 @@ function Header({ alertLabel, alertUrgent }) {
               type="button"
               onClick={() => !isSettings && setIsOpen(!isOpen)}
               disabled={isSettings}
-              className={`lg-surface px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
+              className={`lg-dock px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
             >
               <GasPump weight="duotone" className="w-4 h-4 text-emerald-500" />
               <span className="truncate max-w-[100px]">
@@ -183,7 +183,7 @@ function Header({ alertLabel, alertUrgent }) {
             <button
               type="button"
               onClick={() => setFeaturesOpen(!featuresOpen)}
-              className="lg-surface flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95"
+              className="lg-dock flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95"
             >
               <Wrench weight="duotone" className="w-4 h-4 text-cyan-500" />
               <span>{t("tools")}</span>
@@ -793,7 +793,7 @@ export default function App() {
               className={cn(
                 "flex items-center justify-between max-w-lg mx-auto relative",
                 isLiquid
-                  ? "lg-surface h-[68px] rounded-[28px] px-3 pointer-events-auto"
+                  ? "lg-dock h-[68px] rounded-[28px] px-2.5 pointer-events-auto"
                   : "h-[72px] px-4",
               )}
             >
@@ -809,13 +809,13 @@ export default function App() {
                 }
               >
                 {({ isActive }) => (
-                  <div className="flex flex-col items-center relative h-full justify-center">
+                  <div className="flex flex-col items-center relative w-full h-full justify-center">
                     <Motion.div
                       whileTap={{ scale: 0.8 }}
-                      className="flex flex-col items-center"
+                      className="relative z-10 flex flex-col items-center"
                     >
-                      <House weight="duotone" className="w-[22px] h-[22px]" />
-                      <span className="text-[10px] font-semibold mt-0.5">
+                      <House weight="duotone" className="w-[20px] h-[20px]" />
+                      <span className="text-[10px] font-semibold mt-0.5 leading-tight">
                         {t("dashboard")}
                       </span>
                     </Motion.div>
@@ -824,7 +824,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -850,16 +850,16 @@ export default function App() {
                 }
               >
                 {({ isActive }) => (
-                  <div className="flex flex-col items-center relative h-full justify-center">
+                  <div className="flex flex-col items-center relative w-full h-full justify-center">
                     <Motion.div
                       whileTap={{ scale: 0.8 }}
-                      className="flex flex-col items-center"
+                      className="relative z-10 flex flex-col items-center"
                     >
                       <ListBullets
                         weight="duotone"
-                        className="w-[22px] h-[22px]"
+                        className="w-[20px] h-[20px]"
                       />
-                      <span className="text-[10px] font-semibold mt-0.5">
+                      <span className="text-[10px] font-semibold mt-0.5 leading-tight">
                         {t("history")}
                       </span>
                     </Motion.div>
@@ -868,7 +868,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -931,16 +931,16 @@ export default function App() {
                 }
               >
                 {({ isActive }) => (
-                  <div className="flex flex-col items-center relative h-full justify-center">
+                  <div className="flex flex-col items-center relative w-full h-full justify-center">
                     <Motion.div
                       whileTap={{ scale: 0.8 }}
-                      className="flex flex-col items-center"
+                      className="relative z-10 flex flex-col items-center"
                     >
                       <ChartPieSlice
                         weight="duotone"
-                        className="w-[22px] h-[22px]"
+                        className="w-[20px] h-[20px]"
                       />
-                      <span className="text-[10px] font-semibold mt-0.5">
+                      <span className="text-[10px] font-semibold mt-0.5 leading-tight">
                         {t("stats")}
                       </span>
                     </Motion.div>
@@ -949,7 +949,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
@@ -975,13 +975,13 @@ export default function App() {
                 }
               >
                 {({ isActive }) => (
-                  <div className="flex flex-col items-center relative h-full justify-center">
+                  <div className="flex flex-col items-center relative w-full h-full justify-center">
                     <Motion.div
                       whileTap={{ scale: 0.8 }}
-                      className="flex flex-col items-center"
+                      className="relative z-10 flex flex-col items-center"
                     >
-                      <GearSix weight="duotone" className="w-[22px] h-[22px]" />
-                      <span className="text-[10px] font-semibold mt-0.5">
+                      <GearSix weight="duotone" className="w-[20px] h-[20px]" />
+                      <span className="text-[10px] font-semibold mt-0.5 leading-tight">
                         {t("config")}
                       </span>
                     </Motion.div>
@@ -990,7 +990,7 @@ export default function App() {
                         layoutId="nav-pill"
                         className={
                           isLiquid
-                            ? "pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/15 dark:bg-emerald-500/20"
+                            ? "pointer-events-none absolute inset-x-0.5 inset-y-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
                             : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         }
                         transition={{
