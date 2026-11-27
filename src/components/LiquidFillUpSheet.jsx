@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from "react";
-import { motion as Motion } from "framer-motion";
 import {
   ArrowLeft,
   Backspace,
@@ -274,6 +273,17 @@ export default function LiquidFillUpSheet() {
     applyValueForTarget("egp", amt);
   };
 
+  const handleClearTarget = (target) => {
+    setEntryTarget(target);
+    setExpr("0");
+    if (target === "odo") {
+      setOdometer("");
+    } else {
+      setLiters("");
+      setMoneySpent("");
+    }
+  };
+
   const handleDetectStation = async () => {
     try {
       if (permissionState === "denied") {
@@ -545,26 +555,6 @@ export default function LiquidFillUpSheet() {
     }
   };
 
-  const heroUnit =
-    entryTarget === "egp" ? t("currency") : entryTarget === "liters" ? "L" : "km";
-
-  let heroSub = "";
-  if (entryTarget === "egp") {
-    heroSub = hasOperator
-      ? expr
-      : `≈ ${liters || "0.00"} L @ ${price.toFixed(2)} ${t("currency")}/L`;
-  } else if (entryTarget === "liters") {
-    heroSub = hasOperator
-      ? expr
-      : `≈ ${moneySpent || "0.00"} ${t("currency")} @ ${price.toFixed(2)} ${t("currency")}/L`;
-  } else {
-    heroSub = hasOperator
-      ? expr
-      : initialOdo
-        ? `Prev: ${Number(initialOdo).toLocaleString()} km`
-        : t("odometer");
-  }
-
   const modeTitle =
     mode === "calendar"
       ? t("select_date")
@@ -618,42 +608,9 @@ export default function LiquidFillUpSheet() {
             </div>
           )}
 
-          {/* MODE 1: KEYPAD */}
+          {/* MODE 1: KEYPAD (Side-by-Side Tri-Display — Zero Tab Switching) */}
           {mode === "keypad" && (
-            <div className="space-y-3">
-              {/* Target Switcher */}
-              <div className="grid grid-cols-3 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-white/[0.05]">
-                {[
-                  { id: "egp", label: `${t("total_spent")}` },
-                  { id: "liters", label: t("liters") },
-                  { id: "odo", label: t("odometer") },
-                ].map((tab) => {
-                  const active = entryTarget === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => handleSwitchTarget(tab.id)}
-                      className={cn(
-                        "relative rounded-xl py-1.5 text-xs font-bold transition-colors",
-                        active
-                          ? "text-white"
-                          : "text-slate-500 dark:text-slate-400",
-                      )}
-                    >
-                      {active && (
-                        <Motion.div
-                          layoutId="liquidFillTargetPill"
-                          className="absolute inset-0 rounded-xl bg-emerald-500 shadow-sm"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
+            <div className="space-y-2.5">
               {/* Fuel Grade Chips */}
               <div className="grid grid-cols-3 gap-1.5">
                 {["92", "95", "diesel"].map((grade) => {
@@ -677,41 +634,197 @@ export default function LiquidFillUpSheet() {
                 })}
               </div>
 
-              {/* Expense-Log Hero Display */}
-              <div className="py-1.5 text-center">
-                <p className="truncate text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                  {heroSub}
-                </p>
-                <div className="mt-1 inline-flex items-baseline gap-1.5">
-                  <span className="text-[40px] font-black leading-none tracking-tight tabular-nums text-slate-900 dark:text-white">
-                    {evaluatedValue}
-                  </span>
-                  <span className="text-sm font-extrabold text-emerald-500">
-                    {heroUnit}
-                  </span>
+              {/* Row 1: Odometer & Liters Side-by-Side */}
+              <div className="grid grid-cols-2 gap-2">
+                {/* Odometer Tile */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleSwitchTarget("odo")}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") handleSwitchTarget("odo");
+                  }}
+                  className={cn(
+                    "cursor-pointer rounded-2xl border p-3 text-start transition-all",
+                    entryTarget === "odo"
+                      ? "border-emerald-500 bg-emerald-500/[0.09] ring-2 ring-emerald-500/25"
+                      : "border-slate-200/80 bg-white/75 dark:border-white/10 dark:bg-white/[0.04]",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <span>{t("odometer")}</span>
+                      {activeAlerts.length > 0 && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                      )}
+                    </span>
+                    {entryTarget === "odo" && odometer ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleClearTarget("odo");
+                        }}
+                        aria-label={t("cancel")}
+                        className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                      >
+                        ×
+                      </button>
+                    ) : initialOdo ? (
+                      <span className="truncate text-[10px] font-semibold tabular-nums text-cyan-600 dark:text-cyan-400">
+                        {Number(odometer) > Number(initialOdo)
+                          ? `+${(Number(odometer) - Number(initialOdo)).toLocaleString()}`
+                          : `Prev ${Number(initialOdo).toLocaleString()}`}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1">
+                    <span className="truncate text-2xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white">
+                      {entryTarget === "odo"
+                        ? hasOperator
+                          ? `${expr} (= ${Math.round(evaluatedValue)})`
+                          : expr === "0" && !odometer
+                            ? "0"
+                            : Number(odometer || expr || 0).toLocaleString()
+                        : odometer
+                          ? Number(odometer).toLocaleString()
+                          : "0"}
+                    </span>
+                    {entryTarget === "odo" && (
+                      <span className="h-5 w-0.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+                    )}
+                    <span className="text-xs font-extrabold text-emerald-500">km</span>
+                  </div>
                 </div>
 
-                {/* Quick Pump Presets */}
-                <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+                {/* Liters Tile */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleSwitchTarget("liters")}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") handleSwitchTarget("liters");
+                  }}
+                  className={cn(
+                    "cursor-pointer rounded-2xl border p-3 text-start transition-all",
+                    entryTarget === "liters"
+                      ? "border-emerald-500 bg-emerald-500/[0.09] ring-2 ring-emerald-500/25"
+                      : "border-slate-200/80 bg-white/75 dark:border-white/10 dark:bg-white/[0.04]",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {t("liters")}
+                    </span>
+                    {entryTarget === "liters" && liters ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleClearTarget("liters");
+                        }}
+                        aria-label={t("cancel")}
+                        className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                      >
+                        ×
+                      </button>
+                    ) : (
+                      <span className="text-[10px] font-semibold tabular-nums text-slate-400">
+                        @ {price.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1">
+                    <span className="truncate text-2xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white">
+                      {entryTarget === "liters"
+                        ? hasOperator
+                          ? `${expr} (= ${evaluatedValue})`
+                          : expr
+                        : liters || "0"}
+                    </span>
+                    {entryTarget === "liters" && (
+                      <span className="h-5 w-0.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+                    )}
+                    <span className="text-xs font-extrabold text-cyan-500">L</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Total Spent + Inline Pump Presets */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => handleSwitchTarget("egp")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") handleSwitchTarget("egp");
+                }}
+                className={cn(
+                  "flex cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 transition-all",
+                  entryTarget === "egp"
+                    ? "border-emerald-500 bg-emerald-500/[0.09] ring-2 ring-emerald-500/25"
+                    : "border-slate-200/80 bg-white/75 dark:border-white/10 dark:bg-white/[0.04]",
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {t("total_spent")}
+                  </p>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="truncate text-2xl font-black leading-tight tracking-tight tabular-nums text-slate-900 dark:text-white">
+                      {entryTarget === "egp"
+                        ? hasOperator
+                          ? `${expr} (= ${evaluatedValue})`
+                          : expr
+                        : moneySpent || "0"}
+                    </span>
+                    {entryTarget === "egp" && (
+                      <span className="h-5 w-0.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+                    )}
+                    <span className="text-xs font-extrabold text-emerald-500">
+                      {t("currency")}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => handlePresetEgp(500)}
-                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePresetEgp(500);
+                    }}
+                    className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
                   >
-                    +500 {t("currency")}
+                    +500
                   </button>
                   <button
                     type="button"
-                    onClick={() => handlePresetEgp(1000)}
-                    className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePresetEgp(1000);
+                    }}
+                    className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 active:scale-95 dark:text-emerald-400"
                   >
-                    +1000 {t("currency")}
+                    +1000
                   </button>
+                  {entryTarget === "egp" && moneySpent && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClearTarget("egp");
+                      }}
+                      aria-label={t("cancel")}
+                      className="rounded-lg bg-slate-200/80 px-2 py-1 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* 4x4 Calculator Keypad (Expense-Log Key Order) */}
-              <div className="grid grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-4 gap-2 pt-0.5">
                 {[
                   "7", "8", "9", "÷",
                   "4", "5", "6", "×",

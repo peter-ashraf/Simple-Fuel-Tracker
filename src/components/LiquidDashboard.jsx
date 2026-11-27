@@ -198,7 +198,7 @@ export default function LiquidDashboard() {
   const recentFills = useMemo(
     () =>
       activeVehicleFillUps
-        .slice(-4)
+        .slice(-3)
         .reverse()
         .map((fill) => {
           const originalIndex = activeVehicleFillUps.findIndex((f) => f.id === fill.id);

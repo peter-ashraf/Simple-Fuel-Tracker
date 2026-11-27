@@ -14,8 +14,9 @@
     <script>
       // Set the theme and UI surface background before first paint for iOS status bar parity.
       try {
-        var t = JSON.parse(localStorage.getItem('sft-sandbox-fueltracker-theme') || localStorage.getItem('fueltracker-theme') || '"system"');
-        var ui = JSON.parse(localStorage.getItem('sft-sandbox-fueltracker-ui-style-v1') || localStorage.getItem('fueltracker-ui-style-v1') || '"classic"');
+        var isLocal = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
+        var t = JSON.parse((isLocal ? localStorage.getItem('sft-sandbox-fueltracker-theme') : null) || localStorage.getItem('fueltracker-theme') || '"system"');
+        var ui = JSON.parse((isLocal ? localStorage.getItem('sft-sandbox-fueltracker-ui-style-v1') : null) || localStorage.getItem('fueltracker-ui-style-v1') || '"classic"');
         var d = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         var bg = ui === 'liquid' ? (d ? '#05090f' : '#f4f7f9') : (d ? '#000000' : '#f8fafc');
         document.documentElement.classList.add(d ? 'dark' : 'light');
