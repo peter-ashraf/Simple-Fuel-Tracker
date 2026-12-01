@@ -2,7 +2,7 @@ import { createElement, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFuel } from "../hooks/useFuelContext";
 import { useTheme } from "../hooks/useTheme";
-import { Card, Input, Label, cn, Modal, ConfirmModal } from "./ui";
+import { AppSwitch, Card, Input, Label, cn, Modal, ConfirmModal } from "./ui";
 import {
   Trash,
   Plus,
@@ -162,7 +162,6 @@ export default function Settings() {
   const { theme, setTheme } = useTheme();
   const { uiStyle, isLiquid, hasTriedNewUI, setUIStyle } = useUIStyle();
   const { t, i18n } = useTranslation();
-  const isRtl = i18n.language.startsWith("ar");
   const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
   const photoStudio = useVehiclePhotoStudio(activeVehicle?.id);
 
@@ -1475,17 +1474,11 @@ export default function Settings() {
                   : t("app_notifications_disabled")}
               </p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={notificationsEnabled}
-              onClick={handleToggleNotifications}
-              className={`relative ms-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${notificationsEnabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notificationsEnabled ? (isRtl ? "-translate-x-6" : "translate-x-6") : isRtl ? "-translate-x-1" : "translate-x-1"}`}
-              />
-            </button>
+            <AppSwitch
+              checked={notificationsEnabled}
+              onCheckedChange={handleToggleNotifications}
+              aria-label={t("app_notifications")}
+            />
           </div>
           {notificationError && (
             <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
@@ -1570,14 +1563,11 @@ export default function Settings() {
               <p className="text-sm font-medium text-slate-900 dark:text-white">
                 {t("detection")}
               </p>
-              <button
-                onClick={() => setLocationEnabled(!locationEnabled)}
-                className={`relative ms-1 inline-flex h-6 w-11 items-center rounded-full transition-colors ${locationEnabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${locationEnabled ? (isRtl ? "-translate-x-6" : "translate-x-6") : isRtl ? "-translate-x-1" : "translate-x-1"}`}
-                />
-              </button>
+              <AppSwitch
+                checked={locationEnabled}
+                onCheckedChange={(next) => setLocationEnabled(next)}
+                aria-label={t("detection")}
+              />
             </div>
             <button
               onClick={handleClearLocationCache}

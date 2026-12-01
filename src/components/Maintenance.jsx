@@ -37,6 +37,7 @@ import {
 import { useFuel } from "../hooks/useFuelContext";
 import { serviceHistoryPdf } from "../services/serviceHistoryPdf";
 import {
+  AppSwitch,
   Card,
   ConfirmModal,
   LiquidToolsHeader,
@@ -1411,24 +1412,14 @@ export default function Maintenance() {
                       </span>
                     )}
                     <div className="flex gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
+                      <AppSwitch
+                        checked={enabled}
+                        onCheckedChange={(next) => {
                           setSystemModalHasTaxonomyChanges(true);
-                          updateCategorySettings(catId, { enabled: !enabled });
+                          updateCategorySettings(catId, { enabled: next });
                         }}
-                        className={cn(
-                          "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors",
-                          enabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-700",
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "inline-block h-4 w-4 rounded-full bg-white transition-transform",
-                            enabled ? (isRtl ? "-translate-x-1" : "translate-x-5") : (isRtl ? "-translate-x-5" : "translate-x-1"),
-                          )}
-                        />
-                      </button>
+                        aria-label={translateCategoryName(cat)}
+                      />
                       <button
                         onClick={() => {
                           if (isRenaming) {

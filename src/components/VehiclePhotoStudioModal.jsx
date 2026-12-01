@@ -8,7 +8,7 @@ import {
   SpinnerGap,
 } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
-import { Modal, cn } from "./ui";
+import { AppSwitch, Modal, cn } from "./ui";
 
 export default function VehiclePhotoStudioModal({
   isOpen,
@@ -16,8 +16,7 @@ export default function VehiclePhotoStudioModal({
   vehicleName = "Vehicle",
   studio,
 }) {
-  const { t, i18n } = useTranslation();
-  const isRtl = i18n.language.startsWith("ar");
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
 
   if (!studio) return null;
@@ -110,29 +109,11 @@ export default function VehiclePhotoStudioModal({
               {t("remove_background_hint")}
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={removeBgOnUpload}
-            onClick={() => setRemoveBgOnUpload((prev) => !prev)}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-              removeBgOnUpload ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600",
-            )}
-          >
-            <span
-              className={cn(
-                "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
-                removeBgOnUpload
-                  ? isRtl
-                    ? "-translate-x-6"
-                    : "translate-x-6"
-                  : isRtl
-                    ? "-translate-x-1"
-                    : "translate-x-1",
-              )}
-            />
-          </button>
+          <AppSwitch
+            checked={removeBgOnUpload}
+            onCheckedChange={(next) => setRemoveBgOnUpload(next)}
+            aria-label={t("remove_background")}
+          />
         </div>
 
         {/* Upload Button + Status */}

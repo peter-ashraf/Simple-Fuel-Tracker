@@ -97,6 +97,7 @@ export { FuelGaugeSlider } from './FuelGaugeSlider';
 export { LiquidTankOrb, LiquidOrbVisual } from './LiquidTankOrb';
 export { LiquidToolsHeader } from './LiquidToolsHeader';
 export { default as LiquidBottomNav } from './LiquidBottomNav';
+export { default as AppSwitch } from './AppSwitch';
 
 export const PageWrapper = ({ children, className }) => (
   <motion.div
