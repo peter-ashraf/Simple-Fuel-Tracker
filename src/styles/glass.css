@@ -294,12 +294,15 @@ html.no-glass .lg-drawn {
   --lg-saturate: var(--glass-saturation);
 }
 
-/* Drop Glisse's default horizontal/bottom body padding so Fuel Tracker modals keep exact layout */
-.sft-glass-sheet .lg-sheet-body {
+/* Drop Glisse's default horizontal/bottom body padding so Fuel Tracker modals keep exact layout
+   and keep scrollable content inside an inner flex area so modal footers always stay visible */
+.sft-glass-sheet .lg-sheet-panel .lg-sheet-body {
   padding: var(--lg-sheet-over, 52px) 0 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  max-height: calc(100dvh - 72px);
+  overflow: hidden;
 }
 
 .sft-sheet-done {

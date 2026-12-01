@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { MapPin, NavigationArrow, CircleNotch, WarningCircle, X, ArrowSquareOut, ArrowsClockwise, CaretDown } from '@phosphor-icons/react';
+import { MapPin, NavigationArrow, CircleNotch, WarningCircle, ArrowSquareOut, ArrowsClockwise, CaretDown } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '../components/ui';
+import { Modal, cn } from '../components/ui';
 import { gasStationService } from '../services/gasStationService';
-import { useUIStyle } from '../hooks/useUIStyle';
 
 const MotionDiv = motion.div;
 
@@ -17,7 +16,6 @@ export function StationSuggestion({
   onClose,
   show = false,
 }) {
-  const { isLiquid } = useUIStyle();
   const [selectedStation, setSelectedStation] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -93,65 +91,48 @@ export function StationSuggestion({
     window.open(osmUrl, '_blank');
   };
 
-  if (!show) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <MotionDiv
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          onClick={onClose}
-        />
-        
-        {/* Modal Content */}
-        <MotionDiv
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ 
-            type: 'spring', 
-            stiffness: 300, 
-            damping: 25,
-            duration: 0.2 
-          }}
-          className={cn(
-            "relative w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col",
-            isLiquid
-              ? "lg-popover"
-              : "glass-card border border-slate-200 dark:border-slate-800",
-          )}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              Select Gas Station
-            </h3>
-            <div className="flex items-center gap-2">
+    <Modal
+      isOpen={show}
+      onClose={onClose}
+      title="Select Gas Station"
+      size="sm"
+      footer={
+        stations.length > 0 ? (
+          <div className="w-full flex items-center justify-between">
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={loading || isRefreshing}
+              className="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ArrowsClockwise weight="duotone" className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        ) : undefined
+      }
+    >
+      <div className="space-y-4">
+            <div className="flex justify-end">
               <button
+                type="button"
                 onClick={handleRefresh}
                 disabled={loading || isRefreshing}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Refresh station search"
               >
-                <ArrowsClockwise weight="duotone" className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              </button>
-              <button
-                onClick={onClose}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                aria-label="Close"
-              >
-                <X weight="duotone" className="w-5 h-5" />
+                <ArrowsClockwise weight="duotone" className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                Refresh nearby
               </button>
             </div>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto">
             {/* No Stations Found */}
             {!loading && !error && stations.length === 0 && !showAddStation && (
               <div className="text-center py-8">
@@ -385,29 +366,7 @@ export function StationSuggestion({
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Footer */}
-          {stations.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/50 flex items-center justify-between">
-              <button
-                onClick={onClose}
-                className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleRefresh}
-                disabled={loading || isRefreshing}
-                className="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ArrowsClockwise weight="duotone" className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
-            </div>
-          )}
-        </MotionDiv>
       </div>
-    </AnimatePresence>
+    </Modal>
   );
 }

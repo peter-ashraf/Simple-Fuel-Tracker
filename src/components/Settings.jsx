@@ -2852,14 +2852,24 @@ export default function Settings() {
         variant="danger"
       />
 
-      {/* Global Setting Toast */}
+      {/* Global Setting Toast (promoted to browser top-layer above open <dialog> sheets) */}
       <AnimatePresence>
         {toastMessage && (
           <MotionDiv
+            key={toastMessage}
+            popover="manual"
+            ref={(el) => {
+              if (!el || typeof el.showPopover !== "function") return;
+              try {
+                if (!el.matches(":popover-open")) el.showPopover();
+              } catch {
+                /* fallback to z-index */
+              }
+            }}
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-white px-6 py-3 rounded-full shadow-lg z-50 text-sm font-bold"
+            className="sft-top-toast fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-white px-6 py-3 rounded-full shadow-lg z-[99999] text-sm font-bold"
           >
             {toastMessage}
           </MotionDiv>
