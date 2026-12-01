@@ -175,9 +175,17 @@ html.no-glass .lg-drawn {
   --lg-saturate: var(--glass-saturation);
 }
 
-.sft-tab-bar .lg-tab-labels,
-.sft-tab-bar .lg-tab-lensed {
+.sft-tab-bar > .lg-tab-labels:not(.lg-tab-lensed) {
+  box-sizing: content-box;
   width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.sft-tab-bar > .lg-tab-labels.lg-tab-lensed {
+  box-sizing: content-box;
+  width: calc(100% - 2 * var(--lg-tab-inset));
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -205,6 +213,9 @@ html.no-glass .lg-drawn {
 
 .sft-tab-bar .lg-tab-row {
   width: calc(var(--lg-tabs, 4) * 100%);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   transform: translateX(calc(var(--lg-index, 0) * -100% / var(--lg-tabs, 4)));
 }
 
@@ -354,8 +365,8 @@ html.no-glass .lg-drawn {
   font-family: inherit;
 }
 
-.sft-segmented .lg-tab-labels,
-.sft-segmented .lg-tab-lensed {
+.sft-segmented > .lg-tab-labels {
+  box-sizing: content-box;
   width: 100%;
   display: grid;
   grid-auto-flow: column;
@@ -371,12 +382,15 @@ html.no-glass .lg-drawn {
 
 .sft-segmented .lg-tab-lens,
 .sft-segmented .lg-segmented-thumb {
-  width: calc((100% - 2 * var(--lg-thumb-inset)) / var(--lg-tabs, 3));
+  width: calc(100% / var(--lg-tabs, 3) - 2 * var(--lg-thumb-inset, 2px));
   transform: translateX(calc(var(--lg-index, 0) * 100%));
 }
 
 .sft-segmented .lg-tab-row {
   width: calc(var(--lg-tabs, 3) * 100%);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   transform: translateX(calc(var(--lg-index, 0) * -100% / var(--lg-tabs, 3)));
 }
 
@@ -385,17 +399,19 @@ html.no-glass .lg-drawn {
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
 }
 
-.sft-segmented .lg-tab[data-selected] > .lg-tab-face {
-  color: #ffffff;
-}
-
-.sft-segmented .lg-tab-lensed .lg-tab-copy[data-selected] {
+.sft-segmented:not([data-lifted]):not([data-away]) .lg-tab[data-selected] > .lg-tab-face,
+.sft-segmented:not([data-lifted]):not([data-away]) .lg-tab-lensed .lg-tab-copy[data-selected] {
   color: #ffffff;
 }
 
 /* Top-layer toast promotion over open <dialog> sheets */
 .sft-top-toast[popover] {
-  inset: auto;
+  inset: auto auto 6rem 50%;
   margin: 0;
   border: 0;
+}
+
+/* Glisse's unlayered .lg-glass { position: relative } would beat Tailwind's layered .absolute */
+.sft-glass-card.lg-glass.absolute {
+  position: absolute;
 }
