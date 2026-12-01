@@ -9,11 +9,13 @@ import {
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { Glass } from "glisse";
 import { PageWrapper, Modal, cn } from "./ui";
 import AIInsightsModal from "./AIInsightsModal";
 import ProactiveAlerts from "./ProactiveAlerts";
 import VehiclePhotoStudioModal from "./VehiclePhotoStudioModal";
 import { useFuel } from "../hooks/useFuelContext";
+import { useUIStyle } from "../hooks/useUIStyle";
 import { useVehiclePhotoStudio } from "../hooks/useVehiclePhotoStudio";
 import {
   calculateTripMetrics,
@@ -41,6 +43,7 @@ export default function LiquidDashboard() {
     categories,
   } = useFuel();
   const { t, i18n } = useTranslation();
+  const { isGlisseActive } = useUIStyle();
   const isRtl = i18n.language.startsWith("ar");
 
   const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
@@ -216,11 +219,9 @@ export default function LiquidDashboard() {
     : 0.4;
   const hudDashOffset = (hudArcMax * (1 - effRatio)).toFixed(2);
 
-  return (
-    <PageWrapper className="space-y-4 pb-6">
-      {/* [01] iOS 26 Liquid Glass Showroom Hero */}
-      <section className="lg-surface relative overflow-hidden rounded-[28px] p-4">
-        <div className="flex items-start justify-between gap-2">
+  const heroBody = (
+    <>
+      <div className="flex items-start justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -290,14 +291,31 @@ export default function LiquidDashboard() {
             className="relative z-10 mx-auto max-h-32 w-full select-none object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] transition-transform duration-200"
           />
 
-          <button
-            type="button"
-            onClick={() => setPhotoStudioOpen(true)}
-            className="lg-dock absolute bottom-2 end-2 z-20 flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
-          >
-            <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
-            <span>{t("photo_studio").split(" ")[0]}</span>
-          </button>
+          {isGlisseActive ? (
+            <Glass
+              variant="clear"
+              interactive
+              className="sft-glass-card absolute bottom-2 end-2 z-20 rounded-xl"
+            >
+              <button
+                type="button"
+                onClick={() => setPhotoStudioOpen(true)}
+                className="flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
+              >
+                <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
+                <span>{t("photo_studio").split(" ")[0]}</span>
+              </button>
+            </Glass>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPhotoStudioOpen(true)}
+              className="lg-dock absolute bottom-2 end-2 z-20 flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
+            >
+              <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
+              <span>{t("photo_studio").split(" ")[0]}</span>
+            </button>
+          )}
         </div>
 
         {/* [02] Cockpit HUD Telemetry Strip */}
@@ -360,74 +378,60 @@ export default function LiquidDashboard() {
             </p>
           </div>
         </div>
-      </section>
+    </>
+  );
 
-      {/* [05] Aurora AI Brief */}
-      <ProactiveAlerts />
-
-      {/* Overdue / Due-Soon Maintenance Strips */}
-      {(maintenanceAlerts.length > 0 || upcomingMaintenance.length > 0) && (
-        <div className="space-y-2">
-          {maintenanceAlerts.length > 0 && (
-            <Link
-              to="/maintenance"
-              className="lg-surface flex w-full items-center justify-between rounded-2xl border-s-4 border-s-red-500 p-3.5"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-500/15 text-red-500">
-                  <Bell weight="duotone" className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold text-red-600 dark:text-red-400">
-                    {maintenanceAlerts.length} {t("overdue_excl")}
-                  </p>
-                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                    {t(maintenanceAlerts[0].categoryId)}
-                  </p>
-                </div>
-              </div>
-              <CaretRight
-                weight="bold"
-                className={cn("h-4 w-4 text-red-400", isRtl && "rotate-180")}
-              />
-            </Link>
-          )}
-
-          {upcomingMaintenance.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setPredictedModalOpen(true)}
-              className="lg-surface flex w-full items-center justify-between rounded-2xl border-s-4 border-s-amber-400 p-3.5 text-start transition-transform active:scale-[0.98]"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
-                  <Path weight="duotone" className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                    {t("due_soon")}: {t(upcomingMaintenance[0].categoryId)}
-                  </p>
-                  <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    {Math.max(
-                      0,
-                      Number(upcomingMaintenance[0].remainingKm || 0),
-                    ).toLocaleString()}{" "}
-                    {t("km_left")} · {avgDailyDistance.toFixed(1)} {t("km_day")}
-                  </p>
-                </div>
-              </div>
-              <CaretRight
-                weight="bold"
-                className={cn("h-4 w-4 text-slate-400", isRtl && "rotate-180")}
-              />
-            </button>
-          )}
+  const overdueCardContent = (
+    <>
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-500/15 text-red-500">
+          <Bell weight="duotone" className="h-4 w-4" />
+        </span>
+        <div>
+          <p className="text-xs font-extrabold text-red-600 dark:text-red-400">
+            {maintenanceAlerts.length} {t("overdue_excl")}
+          </p>
+          <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+            {maintenanceAlerts[0] ? t(maintenanceAlerts[0].categoryId) : ""}
+          </p>
         </div>
-      )}
+      </div>
+      <CaretRight
+        weight="bold"
+        className={cn("h-4 w-4 text-red-400", isRtl && "rotate-180")}
+      />
+    </>
+  );
 
-      {/* Recent Fill-Ups Peek (No Nested Scroll Trap) */}
-      <section className="lg-surface rounded-3xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
+  const upcomingCardContent = (
+    <>
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
+          <Path weight="duotone" className="h-4 w-4" />
+        </span>
+        <div>
+          <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+            {t("due_soon")}: {upcomingMaintenance[0] ? t(upcomingMaintenance[0].categoryId) : ""}
+          </p>
+          <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+            {Math.max(
+              0,
+              Number(upcomingMaintenance[0]?.remainingKm || 0),
+            ).toLocaleString()}{" "}
+            {t("km_left")} · {avgDailyDistance.toFixed(1)} {t("km_day")}
+          </p>
+        </div>
+      </div>
+      <CaretRight
+        weight="bold"
+        className={cn("h-4 w-4 text-slate-400", isRtl && "rotate-180")}
+      />
+    </>
+  );
+
+  const recentFillsBody = (
+    <>
+      <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
             {t("history")}
           </h2>
@@ -484,7 +488,82 @@ export default function LiquidDashboard() {
             ))}
           </ul>
         )}
-      </section>
+    </>
+  );
+
+  return (
+    <PageWrapper className="space-y-4 pb-6">
+      {/* [01] iOS 26 Liquid Glass Showroom Hero */}
+      {isGlisseActive ? (
+        <Glass className="sft-glass-card relative overflow-hidden rounded-[28px] p-4">
+          {heroBody}
+        </Glass>
+      ) : (
+        <section className="lg-surface relative overflow-hidden rounded-[28px] p-4">
+          {heroBody}
+        </section>
+      )}
+
+      {/* [05] Aurora AI Brief */}
+      <ProactiveAlerts />
+
+      {/* Overdue / Due-Soon Maintenance Strips */}
+      {(maintenanceAlerts.length > 0 || upcomingMaintenance.length > 0) && (
+        <div className="space-y-2">
+          {maintenanceAlerts.length > 0 && (
+            isGlisseActive ? (
+              <Glass className="sft-glass-card rounded-2xl border-s-4 border-s-red-500">
+                <Link
+                  to="/maintenance"
+                  className="flex w-full items-center justify-between p-3.5"
+                >
+                  {overdueCardContent}
+                </Link>
+              </Glass>
+            ) : (
+              <Link
+                to="/maintenance"
+                className="lg-surface flex w-full items-center justify-between rounded-2xl border-s-4 border-s-red-500 p-3.5"
+              >
+                {overdueCardContent}
+              </Link>
+            )
+          )}
+
+          {upcomingMaintenance.length > 0 && (
+            isGlisseActive ? (
+              <Glass interactive className="sft-glass-card rounded-2xl border-s-4 border-s-amber-400">
+                <button
+                  type="button"
+                  onClick={() => setPredictedModalOpen(true)}
+                  className="flex w-full items-center justify-between p-3.5 text-start transition-transform active:scale-[0.98]"
+                >
+                  {upcomingCardContent}
+                </button>
+              </Glass>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPredictedModalOpen(true)}
+                className="lg-surface flex w-full items-center justify-between rounded-2xl border-s-4 border-s-amber-400 p-3.5 text-start transition-transform active:scale-[0.98]"
+              >
+                {upcomingCardContent}
+              </button>
+            )
+          )}
+        </div>
+      )}
+
+      {/* Recent Fill-Ups Peek (No Nested Scroll Trap) */}
+      {isGlisseActive ? (
+        <Glass className="sft-glass-card rounded-3xl p-4 space-y-3">
+          {recentFillsBody}
+        </Glass>
+      ) : (
+        <section className="lg-surface rounded-3xl p-4 space-y-3">
+          {recentFillsBody}
+        </section>
+      )}
 
       {/* Predicted Maintenance Detail Modal */}
       <Modal

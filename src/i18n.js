@@ -386,7 +386,19 @@ const resources = {
       "tank_short": "Tank",
       "partial_fill_label": "Partial fill",
       "full_tank_label": "Full tank",
-      "ask_aurora_copilot": "Ask Aurora Copilot (Chat · Voice · Insights · Report)"
+      "ask_aurora_copilot": "Ask Aurora Copilot (Chat · Voice · Insights · Report)",
+      "appearance": "Appearance",
+      "liquid_glass": "Liquid Glass",
+      "liquid_glass_desc": "Refractive frosted glass on navigation, sheets, switches, and cards.",
+      "glass_intensity": "Glass Intensity",
+      "intensity_low": "Low",
+      "intensity_medium": "Medium",
+      "intensity_high": "High",
+      "nav_bar_style": "Navigation Bar Style",
+      "dock_split": "Split Dock",
+      "dock_fab": "Raised +",
+      "dock_pill": "5-Tab Pill",
+      "done": "Done"
     }
   },
   ar: {
@@ -753,7 +765,19 @@ const resources = {
       "tank_short": "التانك",
       "partial_fill_label": "تفويلة جزئية",
       "full_tank_label": "تانك ممتلئ",
-      "ask_aurora_copilot": "اسأل مساعد أورورا (دردشة · صوت · تحليلات · تقرير)"
+      "ask_aurora_copilot": "اسأل مساعد أورورا (دردشة · صوت · تحليلات · تقرير)",
+      "appearance": "المظهر",
+      "liquid_glass": "الزجاج السائل",
+      "liquid_glass_desc": "تأثير الزجاج التفاعلي على شريط التنقل والنوافذ والمفاتيح والبطاقات.",
+      "glass_intensity": "كثافة الزجاج",
+      "intensity_low": "خفيف",
+      "intensity_medium": "متوسط",
+      "intensity_high": "قوي",
+      "nav_bar_style": "نمط شريط التنقل",
+      "dock_split": "منفصل",
+      "dock_fab": "زر بارز",
+      "dock_pill": "مدمج",
+      "done": "تم"
     }
   }
 };

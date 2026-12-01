@@ -2,6 +2,7 @@ import { createElement, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFuel } from "../hooks/useFuelContext";
 import { useTheme } from "../hooks/useTheme";
+import { SegmentedControl } from "glisse";
 import { AppSwitch, Card, Input, Label, cn, Modal, ConfirmModal } from "./ui";
 import {
   Trash,
@@ -160,8 +161,20 @@ export default function Settings() {
     activeVehicle,
   } = useFuel();
   const { theme, setTheme } = useTheme();
-  const { uiStyle, isLiquid, hasTriedNewUI, setUIStyle } = useUIStyle();
+  const {
+    uiStyle,
+    isLiquid,
+    glassEnabled,
+    glassIntensity,
+    dockStyle,
+    hasTriedNewUI,
+    setUIStyle,
+    setGlassEnabled,
+    setGlassIntensity,
+    setDockStyle,
+  } = useUIStyle();
   const { t, i18n } = useTranslation();
+  const isRtl = i18n.language.startsWith("ar");
   const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
   const photoStudio = useVehiclePhotoStudio(activeVehicle?.id);
 
@@ -1330,12 +1343,12 @@ export default function Settings() {
 
       {activeSettingsSection === "app" && (
         <>
-      {/* Interface Style Opt-In Selector */}
+      {/* Appearance & Interface Style Selector */}
       <section className="pt-4">
         <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
           <Sparkle weight="duotone" className="w-4 h-4" /> {t("interface_style")}
         </h3>
-        <Card className="px-5 py-6 space-y-3">
+        <Card className="px-5 py-6 space-y-4">
           <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl relative z-20">
             {[
               { id: "classic", label: t("classic_default") },
@@ -1368,6 +1381,127 @@ export default function Settings() {
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             {hasTriedNewUI ? t("ui_tried_banner_off") : t("ui_classic_default_hint")}
           </p>
+
+          {isLiquid && (
+            <div className="space-y-4 pt-3 border-t border-slate-200/70 dark:border-white/10">
+              {/* Liquid Glass On/Off */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {t("liquid_glass")}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {t("liquid_glass_desc")}
+                  </p>
+                </div>
+                <AppSwitch
+                  checked={glassEnabled}
+                  onCheckedChange={(val) => {
+                    setGlassEnabled(val);
+                    showToast(t("updated"));
+                  }}
+                  aria-label={t("liquid_glass")}
+                />
+              </div>
+
+              {/* Glass Intensity: Low / Medium / High */}
+              <div className={cn("space-y-2 transition-opacity", !glassEnabled && "opacity-45 pointer-events-none")}>
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {t("glass_intensity")}
+                </p>
+                {(() => {
+                  const intensityItems = [
+                    { value: "low", label: t("intensity_low") },
+                    { value: "medium", label: t("intensity_medium") },
+                    { value: "high", label: t("intensity_high") },
+                  ];
+                  const orderedIntensity = isRtl ? [...intensityItems].reverse() : intensityItems;
+                  return glassEnabled ? (
+                    <div dir="ltr">
+                      <SegmentedControl
+                        className="sft-segmented"
+                        aria-label={t("glass_intensity")}
+                        items={orderedIntensity}
+                        value={glassIntensity}
+                        onValueChange={(next) => {
+                          setGlassIntensity(next);
+                          showToast(t("updated"));
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl">
+                      {intensityItems.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          disabled
+                          className={cn(
+                            "py-2 rounded-xl text-xs font-bold",
+                            glassIntensity === item.value
+                              ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white"
+                              : "text-slate-500",
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Navigation Bar Style: Split Dock / Raised + / 5-Tab Pill */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {t("nav_bar_style")}
+                </p>
+                {(() => {
+                  const dockItems = [
+                    { value: "split", label: t("dock_split") },
+                    { value: "fab", label: t("dock_fab") },
+                    { value: "pill", label: t("dock_pill") },
+                  ];
+                  const orderedDock = isRtl ? [...dockItems].reverse() : dockItems;
+                  return glassEnabled ? (
+                    <div dir="ltr">
+                      <SegmentedControl
+                        className="sft-segmented"
+                        aria-label={t("nav_bar_style")}
+                        items={orderedDock}
+                        value={dockStyle}
+                        onValueChange={(next) => {
+                          setDockStyle(next);
+                          showToast(t("updated"));
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl">
+                      {dockItems.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          onClick={() => {
+                            setDockStyle(item.value);
+                            showToast(t("updated"));
+                          }}
+                          className={cn(
+                            "py-2 rounded-xl text-xs font-bold transition-colors",
+                            dockStyle === item.value
+                              ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white"
+                              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300",
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
         </Card>
       </section>
 
