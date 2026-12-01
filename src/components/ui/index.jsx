@@ -96,6 +96,7 @@ export { IconPicker, ICON_MAP_DATA } from './IconPicker';
 export { FuelGaugeSlider } from './FuelGaugeSlider';
 export { LiquidTankOrb, LiquidOrbVisual } from './LiquidTankOrb';
 export { LiquidToolsHeader } from './LiquidToolsHeader';
+export { default as LiquidBottomNav } from './LiquidBottomNav';
 
 export const PageWrapper = ({ children, className }) => (
   <motion.div

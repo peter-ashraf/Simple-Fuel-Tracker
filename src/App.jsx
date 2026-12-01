@@ -28,6 +28,8 @@ import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
+import { Glass } from "glisse";
+import { LiquidBottomNav } from "./components/ui";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
 
@@ -87,7 +89,7 @@ function PageLoading() {
 function Header({ alertLabel, alertUrgent }) {
   const { vehicles, selectedVehicleId, setSelectedVehicleId } = useFuel();
   const { t, i18n } = useTranslation();
-  const { isLiquid } = useUIStyle();
+  const { isLiquid, isGlisseActive } = useUIStyle();
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
@@ -117,27 +119,52 @@ function Header({ alertLabel, alertUrgent }) {
   }, []);
 
   if (isLiquid) {
+    const vehicleBtn = (
+      <button
+        type="button"
+        onClick={() => !isSettings && setIsOpen(!isOpen)}
+        disabled={isSettings}
+        className={`${isGlisseActive ? "" : "lg-dock "}px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
+      >
+        <GasPump weight="duotone" className="w-4 h-4 text-emerald-500" />
+        <span className="truncate max-w-[100px]">
+          {activeVehicle ? activeVehicle.name : t("select_vehicle")}
+        </span>
+        {!isSettings && (
+          <CaretDown
+            weight="bold"
+            className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        )}
+      </button>
+    );
+
+    const toolsBtn = (
+      <button
+        type="button"
+        onClick={() => setFeaturesOpen(!featuresOpen)}
+        className={`${isGlisseActive ? "" : "lg-dock "}flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95`}
+      >
+        <Wrench weight="duotone" className="w-4 h-4 text-cyan-500" />
+        <span>{t("tools")}</span>
+        <CaretDown
+          weight="bold"
+          className={`w-3.5 h-3.5 text-slate-400 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+    );
+
     return (
       <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-[calc(0.85rem+env(safe-area-inset-top))] pb-2 flex items-center justify-center pointer-events-none">
         <div className="w-full max-w-lg flex items-center justify-between gap-2 pointer-events-auto">
           <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => !isSettings && setIsOpen(!isOpen)}
-              disabled={isSettings}
-              className={`lg-dock px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
-            >
-              <GasPump weight="duotone" className="w-4 h-4 text-emerald-500" />
-              <span className="truncate max-w-[100px]">
-                {activeVehicle ? activeVehicle.name : t("select_vehicle")}
-              </span>
-              {!isSettings && (
-                <CaretDown
-                  weight="bold"
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                />
-              )}
-            </button>
+            {isGlisseActive ? (
+              <Glass interactive={!isSettings} className="sft-glass-surface rounded-2xl">
+                {vehicleBtn}
+              </Glass>
+            ) : (
+              vehicleBtn
+            )}
 
             <AnimatePresence>
               {isOpen && !isSettings && (
@@ -180,18 +207,13 @@ function Header({ alertLabel, alertUrgent }) {
           )}
 
           <div className="relative" ref={featuresDropdownRef}>
-            <button
-              type="button"
-              onClick={() => setFeaturesOpen(!featuresOpen)}
-              className="lg-dock flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95"
-            >
-              <Wrench weight="duotone" className="w-4 h-4 text-cyan-500" />
-              <span>{t("tools")}</span>
-              <CaretDown
-                weight="bold"
-                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
-              />
-            </button>
+            {isGlisseActive ? (
+              <Glass interactive className="sft-glass-surface rounded-2xl">
+                {toolsBtn}
+              </Glass>
+            ) : (
+              toolsBtn
+            )}
 
             <AnimatePresence>
               {featuresOpen && (
@@ -384,7 +406,7 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isLiquid, setUIStyle, previewIntroModal, previewWeeklyBanner } =
+  const { isLiquid, isGlisseActive, setUIStyle, previewIntroModal, previewWeeklyBanner } =
     useUIStyle();
   const cn = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -702,6 +724,7 @@ export default function App() {
       <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
 
       <main
+        data-glisse-backdrop={isGlisseActive ? "" : undefined}
         className={cn(
           "flex-1 min-h-0 overflow-y-auto overscroll-contain relative z-10 px-5",
           isLiquid
@@ -780,22 +803,14 @@ export default function App() {
       </main>
 
       {/* Bottom Tab Bar */}
-      {showBottomNav && (
+      {showBottomNav && (isLiquid ? (
+        <LiquidBottomNav />
+      ) : (
         <nav
-          className={cn(
-            "fixed bottom-0 left-0 right-0 z-50 transition-colors duration-300",
-            isLiquid
-              ? "px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none"
-              : "bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]",
-          )}
+          className="fixed bottom-0 left-0 right-0 z-50 transition-colors duration-300 bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]"
         >
             <div
-              className={cn(
-                "flex items-center justify-between max-w-lg mx-auto relative",
-                isLiquid
-                  ? "lg-dock h-[68px] rounded-[28px] px-1.5 pointer-events-auto"
-                  : "h-[72px] px-4",
-              )}
+              className="flex items-center justify-between max-w-lg mx-auto relative h-[72px] px-4"
             >
               <NavLink
                 to="/"
@@ -822,11 +837,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -866,11 +877,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -895,12 +902,10 @@ export default function App() {
                       }
                       className={({ isActive }) =>
                         cn(
-                          "flex items-center justify-center w-[60px] h-[60px] transition-all border-0",
-                          isLiquid
-                            ? "cta-shimmer rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 text-white shadow-xl shadow-emerald-500/35"
-                            : isActive
-                              ? "rounded-[1.5rem] shadow-2xl bg-emerald-600 text-white shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
-                              : "rounded-[1.5rem] shadow-2xl bg-emerald-500 text-white shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
+                          "flex items-center justify-center w-[60px] h-[60px] transition-all border-0 rounded-[1.5rem] shadow-2xl text-white",
+                          isActive
+                            ? "bg-emerald-600 shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
+                            : "bg-emerald-500 shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
                         )
                       }
                     >
@@ -947,11 +952,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -988,11 +989,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -1005,7 +1002,7 @@ export default function App() {
               </NavLink>
             </div>
           </nav>
-        )}
+        ))}
 
       {/* Data Migration Modal */}
       <AnimatePresence>
