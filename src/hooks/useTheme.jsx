@@ -36,6 +36,7 @@ export function ThemeProvider({ children }) {
 
     const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.classList.add(isDark ? 'dark' : 'light');
+    root.dataset.theme = isDark ? 'dark' : 'light';
     
     // Update theme-color for iOS status bar and PWA
     updateThemeColorMeta(isDark);
@@ -49,6 +50,7 @@ export function ThemeProvider({ children }) {
       const root = window.document.documentElement;
       root.classList.remove('light', 'dark');
       root.classList.add(e.matches ? 'dark' : 'light');
+      root.dataset.theme = e.matches ? 'dark' : 'light';
       // Update theme-color when system theme changes
       updateThemeColorMeta(e.matches);
     };

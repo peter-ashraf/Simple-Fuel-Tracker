@@ -23,6 +23,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.36.0",
+    "glisse": "^1.0.1",
     "i18next": "^26.0.10",
     "i18next-browser-languagedetector": "^8.2.1",
     "jspdf": "^4.2.1",

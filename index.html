@@ -15,12 +15,26 @@
       // Set the theme and UI surface background before first paint for iOS status bar parity.
       try {
         var isLocal = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
-        var t = JSON.parse((isLocal ? localStorage.getItem('sft-sandbox-fueltracker-theme') : null) || localStorage.getItem('fueltracker-theme') || '"system"');
-        var ui = JSON.parse((isLocal ? localStorage.getItem('sft-sandbox-fueltracker-ui-style-v1') : null) || localStorage.getItem('fueltracker-ui-style-v1') || '"classic"');
+        var readPref = function(k, def) {
+          var raw = (isLocal ? localStorage.getItem('sft-sandbox-' + k) : null) || localStorage.getItem(k);
+          return raw ? JSON.parse(raw) : def;
+        };
+        var t = readPref('fueltracker-theme', 'system');
+        var ui = readPref('fueltracker-ui-style-v1', 'classic');
+        var reducedTrans = matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        var reducedMotion = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var glassOn = readPref('fueltracker-liquid-glass-enabled-v1', !reducedTrans);
+        var intensity = readPref('fueltracker-liquid-glass-intensity-v1', reducedMotion ? 'low' : 'medium');
+        var dock = readPref('fueltracker-dock-style-v1', 'split');
         var d = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         var bg = ui === 'liquid' ? (d ? '#05090f' : '#f4f7f9') : (d ? '#000000' : '#f8fafc');
         document.documentElement.classList.add(d ? 'dark' : 'light');
+        document.documentElement.dataset.theme = d ? 'dark' : 'light';
         document.documentElement.dataset.uiStyle = ui === 'liquid' ? 'liquid' : 'classic';
+        document.documentElement.dataset.glass = glassOn ? 'on' : 'off';
+        if (!glassOn) document.documentElement.classList.add('no-glass');
+        document.documentElement.dataset.glassIntensity = intensity;
+        document.documentElement.dataset.dockStyle = dock;
         document.documentElement.style.backgroundColor = bg;
         document.getElementById('theme-color-meta').setAttribute('content', bg);
       } catch (e) {}

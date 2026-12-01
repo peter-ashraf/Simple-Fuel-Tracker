@@ -9,6 +9,27 @@ import {
   computeRolloutFlags,
 } from "../utils/uiRollout";
 
+const GLASS_ENABLED_KEY = "fueltracker-liquid-glass-enabled-v1";
+const GLASS_INTENSITY_KEY = "fueltracker-liquid-glass-intensity-v1";
+const DOCK_STYLE_KEY = "fueltracker-dock-style-v1";
+
+const VALID_INTENSITIES = ["low", "medium", "high"];
+const VALID_DOCK_STYLES = ["split", "fab", "pill"];
+
+const getDefaultGlassEnabled = () => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return true;
+  }
+  return !window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+};
+
+const getDefaultGlassIntensity = () => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return "medium";
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "low" : "medium";
+};
+
 const UIStyleContext = createContext(null);
 
 export function UIStyleProvider({ children }) {
@@ -16,7 +37,22 @@ export function UIStyleProvider({ children }) {
   const [introSeen, setIntroSeen] = useLocalStorage(UI_INTRO_SEEN_KEY, false);
   const [hasTriedNewUI, setHasTriedNewUI] = useLocalStorage(UI_TRIED_NEW_KEY, false);
   const [nextNudgeAt, setNextNudgeAt] = useLocalStorage(UI_NEXT_NUDGE_KEY, 0);
+  const [glassEnabledRaw, setGlassEnabledRaw] = useLocalStorage(
+    GLASS_ENABLED_KEY,
+    getDefaultGlassEnabled(),
+  );
+  const [glassIntensityRaw, setGlassIntensityRaw] = useLocalStorage(
+    GLASS_INTENSITY_KEY,
+    getDefaultGlassIntensity(),
+  );
+  const [dockStyleRaw, setDockStyleRaw] = useLocalStorage(DOCK_STYLE_KEY, "split");
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const glassEnabled = glassEnabledRaw !== false;
+  const glassIntensity = VALID_INTENSITIES.includes(glassIntensityRaw)
+    ? glassIntensityRaw
+    : "medium";
+  const dockStyle = VALID_DOCK_STYLES.includes(dockStyleRaw) ? dockStyleRaw : "split";
 
   const { isLiquid, shouldShowIntroModal, shouldShowWeeklyBanner } = computeRolloutFlags({
     uiStyle,
@@ -26,6 +62,8 @@ export function UIStyleProvider({ children }) {
     nowMs,
   });
 
+  const isGlisseActive = isLiquid && glassEnabled;
+
   useEffect(() => {
     const interval = setInterval(() => {
       setNowMs(Date.now());
@@ -33,10 +71,14 @@ export function UIStyleProvider({ children }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Keep html[data-ui-style] and theme-color synced with the active UI style
+  // Keep html[data-ui-style], glass attributes, and theme-color synced with the active UI prefs
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.uiStyle = isLiquid ? "liquid" : "classic";
+    root.dataset.glass = glassEnabled ? "on" : "off";
+    root.classList.toggle("no-glass", isLiquid && !glassEnabled);
+    root.dataset.glassIntensity = glassIntensity;
+    root.dataset.dockStyle = dockStyle;
 
     const isDark = root.classList.contains("dark");
     const bgColor = isLiquid
@@ -52,7 +94,7 @@ export function UIStyleProvider({ children }) {
       metaThemeColor.setAttribute("content", bgColor);
     }
     root.style.backgroundColor = bgColor;
-  }, [isLiquid]);
+  }, [isLiquid, glassEnabled, glassIntensity, dockStyle]);
 
   // Continuous wall-clock conic angle for Aurora AI borders so animations never restart on click
   useEffect(() => {
@@ -122,17 +164,49 @@ export function UIStyleProvider({ children }) {
     setNowMs(now);
   }, [setHasTriedNewUI, setIntroSeen, setNextNudgeAt, setUiStyleRaw]);
 
+  const setGlassEnabled = useCallback(
+    (next) => {
+      setGlassEnabledRaw(Boolean(next));
+    },
+    [setGlassEnabledRaw],
+  );
+
+  const setGlassIntensity = useCallback(
+    (next) => {
+      if (VALID_INTENSITIES.includes(next)) {
+        setGlassIntensityRaw(next);
+      }
+    },
+    [setGlassIntensityRaw],
+  );
+
+  const setDockStyle = useCallback(
+    (next) => {
+      if (VALID_DOCK_STYLES.includes(next)) {
+        setDockStyleRaw(next);
+      }
+    },
+    [setDockStyleRaw],
+  );
+
   return (
     <UIStyleContext.Provider
       value={{
         uiStyle,
         isLiquid,
+        isGlisseActive,
+        glassEnabled,
+        glassIntensity,
+        dockStyle,
         introSeen,
         hasTriedNewUI,
         nextNudgeAt,
         shouldShowIntroModal,
         shouldShowWeeklyBanner,
         setUIStyle,
+        setGlassEnabled,
+        setGlassIntensity,
+        setDockStyle,
         dismissIntroKeepClassic,
         acceptIntroTryLiquid,
         snoozeWeeklyBanner,
@@ -153,12 +227,19 @@ export function useUIStyle() {
     return {
       uiStyle: "classic",
       isLiquid: false,
+      isGlisseActive: false,
+      glassEnabled: true,
+      glassIntensity: "medium",
+      dockStyle: "split",
       introSeen: true,
       hasTriedNewUI: false,
       nextNudgeAt: 0,
       shouldShowIntroModal: false,
       shouldShowWeeklyBanner: false,
       setUIStyle: () => {},
+      setGlassEnabled: () => {},
+      setGlassIntensity: () => {},
+      setDockStyle: () => {},
       dismissIntroKeepClassic: () => {},
       acceptIntroTryLiquid: () => {},
       snoozeWeeklyBanner: () => {},
