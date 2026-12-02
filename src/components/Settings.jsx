@@ -163,7 +163,7 @@ export default function Settings() {
     activeVehicle,
   } = useFuel();
   const { theme, setTheme } = useTheme();
-  const { uiStyle, isLiquid, hasTriedNewUI, setUIStyle } = useUIStyle();
+  const { uiStyle, isLiquid, glassIntensity, hasTriedNewUI, setUIStyle, setGlassIntensity } = useUIStyle();
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language.startsWith("ar");
   const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
@@ -1342,39 +1342,80 @@ export default function Settings() {
         <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2 ms-1">
           <Sparkle weight="duotone" className="w-4 h-4" /> {t("interface_style")}
         </h3>
-        <Card className="px-5 py-6 space-y-3">
-          <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl relative z-20">
-            {[
-              { id: "classic", label: t("classic_default") },
-              { id: "liquid", label: t("liquid_telemetry") },
-            ].map((styleOpt) => (
-              <button
-                key={styleOpt.id}
-                type="button"
-                onClick={() => {
-                  setUIStyle(styleOpt.id);
-                  showToast(t("updated"));
-                }}
-                className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                  uiStyle === styleOpt.id
-                    ? "text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                }`}
-              >
-                {uiStyle === styleOpt.id && (
-                  <MotionDiv
-                    layoutId="settingsUIStyleTab"
-                    className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl shadow-sm"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{styleOpt.label}</span>
-              </button>
-            ))}
-          </div>
+        <Card className="px-5 py-6 space-y-4">
+          {isLiquid ? (
+            <LiquidSegmentedControl
+              value={uiStyle}
+              onChange={(nextStyle) => {
+                setUIStyle(nextStyle);
+                showToast(t("updated"));
+              }}
+              ariaLabel={t("interface_style")}
+              options={[
+                { id: "classic", label: t("classic_default") },
+                { id: "liquid", label: t("liquid_telemetry") },
+              ]}
+            />
+          ) : (
+            <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900/50 rounded-2xl relative z-20">
+              {[
+                { id: "classic", label: t("classic_default") },
+                { id: "liquid", label: t("liquid_telemetry") },
+              ].map((styleOpt) => (
+                <button
+                  key={styleOpt.id}
+                  type="button"
+                  onClick={() => {
+                    setUIStyle(styleOpt.id);
+                    showToast(t("updated"));
+                  }}
+                  className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    uiStyle === styleOpt.id
+                      ? "text-white"
+                      : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                  }`}
+                >
+                  {uiStyle === styleOpt.id && (
+                    <MotionDiv
+                      layoutId="settingsUIStyleTab"
+                      className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl shadow-sm"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative z-10">{styleOpt.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             {hasTriedNewUI ? t("ui_tried_banner_off") : t("ui_classic_default_hint")}
           </p>
+
+          {isLiquid && (
+            <div className="pt-3 border-t border-slate-900/10 dark:border-white/10 space-y-2.5">
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  {t("glass_intensity")}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t("glass_intensity_desc")}
+                </p>
+              </div>
+              <LiquidSegmentedControl
+                value={glassIntensity}
+                onChange={(next) => {
+                  setGlassIntensity(next);
+                  showToast(t("updated"));
+                }}
+                ariaLabel={t("glass_intensity")}
+                options={[
+                  { id: "low", label: t("intensity_low") },
+                  { id: "medium", label: t("intensity_medium") },
+                  { id: "high", label: t("intensity_high") },
+                ]}
+              />
+            </div>
+          )}
         </Card>
       </section>
 
