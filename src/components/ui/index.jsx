@@ -92,6 +92,7 @@ export const Label = forwardRef(({ className, children, ...props }, ref) => (
 Label.displayName = "Label"
 
 export { Modal, ConfirmModal } from './Modal';
+export { LiquidSheet } from './LiquidSheet';
 export { IconPicker, ICON_MAP_DATA } from './IconPicker';
 export { FuelGaugeSlider } from './FuelGaugeSlider';
 export { LiquidTankOrb, LiquidOrbVisual } from './LiquidTankOrb';

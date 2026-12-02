@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
 import Tesseract from "tesseract.js";
 import { useFuel } from "../hooks/useFuelContext";
 import { useLocationDetection } from "../hooks/useLocationDetection";
@@ -21,7 +22,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { gasStationService } from "../services/gasStationService";
 import { calculateTripMetrics } from "../utils/calculations";
 import { StationSuggestion } from "./StationSuggestion";
-import { ConfirmModal, LiquidTankOrb, PageWrapper, cn } from "./ui";
+import { ConfirmModal, LiquidSheet, LiquidTankOrb, cn } from "./ui";
 
 const safeEvalMath = (rawExpr) => {
   const normalized = String(rawExpr || "0")
@@ -564,43 +565,141 @@ export default function LiquidFillUpSheet() {
           ? t("fillup_details")
           : t("new_fillup");
 
-  return (
-    <PageWrapper className="pb-6">
-      <div className="lg-surface overflow-hidden rounded-[30px]">
-        {/* Expense-Log Drag Handle + 3-Col Sheet Header */}
-        <div className="border-b border-slate-900/10 px-4 pb-2.5 pt-2.5 dark:border-white/10">
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300 dark:bg-white/25" />
-          <div className="grid grid-cols-[74px_1fr_74px] items-center gap-1">
-            <div>
-              {mode !== "keypad" && (
-                <button
-                  type="button"
-                  onClick={() => setMode(mode === "calendar" ? "details" : "keypad")}
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-2.5 py-1 text-xs font-bold text-slate-800 dark:bg-white/10 dark:text-white"
-                >
-                  <ArrowLeft weight="bold" className={cn("h-3.5 w-3.5", isRtl && "rotate-180")} />
-                  <span>{t("back")}</span>
-                </button>
-              )}
-            </div>
-            <h2 className="truncate text-center text-sm font-extrabold text-slate-900 dark:text-white">
-              {modeTitle}
-            </h2>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => navigate("/")}
-                aria-label={t("cancel")}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-300"
-              >
-                <X weight="bold" className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
+  const sheetHeader = (
+    <div className="border-b border-slate-900/10 px-4 pb-2.5 pt-1 dark:border-white/10">
+      <div className="grid grid-cols-[74px_1fr_74px] items-center gap-1">
+        <div onPointerDown={(e) => e.stopPropagation()}>
+          {mode !== "keypad" && (
+            <GlassButton
+              size="sm"
+              type="button"
+              onClick={() => setMode(mode === "calendar" ? "details" : "keypad")}
+              className="!min-h-[36px] !px-2.5 text-xs font-bold"
+            >
+              <ArrowLeft weight="bold" className={cn("h-3.5 w-3.5", isRtl && "rotate-180")} />
+              <span>{t("back")}</span>
+            </GlassButton>
+          )}
         </div>
+        <h2 className="truncate text-center text-sm font-extrabold text-slate-900 dark:text-white">
+          {modeTitle}
+        </h2>
+        <div className="flex justify-end" onPointerDown={(e) => e.stopPropagation()}>
+          <GlassButton
+            size="sm"
+            type="button"
+            onClick={() => navigate("/")}
+            aria-label={t("cancel")}
+            className="!min-w-[36px] !min-h-[36px] !px-2"
+          >
+            <X weight="bold" className="h-3.5 w-3.5" />
+          </GlassButton>
+        </div>
+      </div>
+    </div>
+  );
 
-        {/* Body */}
-        <div className="p-4">
+  const sheetFooter =
+    mode !== "calendar" ? (
+      <div className="grid grid-cols-4 gap-2 border-t border-slate-900/10 px-4 pb-4 pt-3 dark:border-white/10">
+        {mode === "keypad" && (
+          <>
+            <GlassButton
+              size="md"
+              type="button"
+              onClick={() => setMode("details")}
+              optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+              className="col-span-3 w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300"
+            >
+              <Check weight="bold" className="h-4 w-4 shrink-0" />
+              <span className="truncate">{t("continue_to_details")}</span>
+            </GlassButton>
+            <GlassButton
+              size="md"
+              type="button"
+              onClick={() => setMode("quick")}
+              className="col-span-1 w-full !px-2 text-xs font-bold"
+            >
+              <Sparkle weight="duotone" className="h-4 w-4 shrink-0 text-cyan-500" />
+              <span className="truncate">{t("quick_add")}</span>
+            </GlassButton>
+          </>
+        )}
+
+        {mode === "details" && (
+          <>
+            <GlassButton
+              size="md"
+              type="button"
+              disabled={(!liters && !moneySpent) || !odometer}
+              onClick={() => submitEntry()}
+              optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+              className={cn(
+                "col-span-3 w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300",
+                ((!liters && !moneySpent) || !odometer) && "opacity-45 pointer-events-none",
+              )}
+            >
+              {t("save")}
+            </GlassButton>
+            <GlassButton
+              size="md"
+              type="button"
+              onClick={() => setMode("quick")}
+              className="col-span-1 w-full !px-2 text-xs font-bold"
+            >
+              <Sparkle weight="duotone" className="h-4 w-4 shrink-0 text-cyan-500" />
+              <span className="truncate">{t("quick_add")}</span>
+            </GlassButton>
+          </>
+        )}
+
+        {mode === "quick" && (
+          <>
+            <GlassButton
+              size="md"
+              type="button"
+              disabled={!parsedQuick || parsedQuick.liters <= 0}
+              onClick={() => {
+                if (!parsedQuick) return;
+                submitEntry({
+                  fuelType: parsedQuick.fuelType,
+                  liters: parsedQuick.liters,
+                  odometer: parsedQuick.odometer,
+                  station: parsedQuick.station,
+                });
+              }}
+              optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+              className={cn(
+                "col-span-3 w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300",
+                (!parsedQuick || parsedQuick.liters <= 0) && "opacity-45 pointer-events-none",
+              )}
+            >
+              {t("save_parsed_fillup")}
+            </GlassButton>
+            <GlassButton
+              size="md"
+              type="button"
+              onClick={() => setMode("keypad")}
+              className="col-span-1 w-full !px-2 text-xs font-bold"
+            >
+              Keypad
+            </GlassButton>
+          </>
+        )}
+      </div>
+    ) : null;
+
+  return (
+    <>
+      <LiquidSheet
+        isOpen={true}
+        onClose={() => navigate("/")}
+        customHeader={sheetHeader}
+        customFooter={sheetFooter}
+        size="md"
+        bodyClassName="p-4"
+      >
+        <div>
           {validationError && (
             <div className="mb-3 flex items-start gap-2 rounded-2xl border border-red-300 bg-red-500/10 p-3 text-xs font-bold text-red-600 dark:border-red-500/30 dark:text-red-300">
               <WarningCircle weight="duotone" className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1217,82 +1316,7 @@ export default function LiquidFillUpSheet() {
             </div>
           )}
         </div>
-
-        {/* Sticky 4-Col Sheet Footer */}
-        {mode !== "calendar" && (
-          <div className="grid grid-cols-4 gap-2 border-t border-slate-900/10 px-4 pb-4 pt-3 dark:border-white/10">
-            {mode === "keypad" && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setMode("details")}
-                  className="cta-shimmer col-span-3 flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25"
-                >
-                  <Check weight="bold" className="h-4 w-4" />
-                  <span>{t("continue_to_details")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("quick")}
-                  className="col-span-1 flex items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/80 text-xs font-bold text-slate-800 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
-                >
-                  <Sparkle weight="duotone" className="h-4 w-4 text-cyan-400" />
-                  <span>{t("quick_add")}</span>
-                </button>
-              </>
-            )}
-
-            {mode === "details" && (
-              <>
-                <button
-                  type="button"
-                  disabled={(!liters && !moneySpent) || !odometer}
-                  onClick={() => submitEntry()}
-                  className="cta-shimmer col-span-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-45"
-                >
-                  {t("save")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("quick")}
-                  className="col-span-1 flex items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/80 text-xs font-bold text-slate-800 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
-                >
-                  <Sparkle weight="duotone" className="h-4 w-4 text-cyan-400" />
-                  <span>{t("quick_add")}</span>
-                </button>
-              </>
-            )}
-
-            {mode === "quick" && (
-              <>
-                <button
-                  type="button"
-                  disabled={!parsedQuick || parsedQuick.liters <= 0}
-                  onClick={() => {
-                    if (!parsedQuick) return;
-                    submitEntry({
-                      fuelType: parsedQuick.fuelType,
-                      liters: parsedQuick.liters,
-                      odometer: parsedQuick.odometer,
-                      station: parsedQuick.station,
-                    });
-                  }}
-                  className="cta-shimmer col-span-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-45"
-                >
-                  {t("save_parsed_fillup")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("keypad")}
-                  className="col-span-1 rounded-2xl border border-slate-200 bg-white/80 text-xs font-bold text-slate-800 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
-                >
-                  Keypad
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+      </LiquidSheet>
 
       <StationSuggestion
         show={showStationModal}
@@ -1329,6 +1353,6 @@ export default function LiquidFillUpSheet() {
         cancelText={t("cancel")}
         variant="warning"
       />
-    </PageWrapper>
+    </>
   );
 }

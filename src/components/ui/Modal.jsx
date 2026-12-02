@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Warning, Trash, WarningCircle } from '@phosphor-icons/react';
+import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
 import { useUIStyle } from '../../hooks/useUIStyle';
+import { LiquidSheet } from './LiquidSheet';
 import { cn } from './index';
 
 const MotionDiv = motion.div;
@@ -18,6 +20,7 @@ export const Modal = ({
 }) => {
   const { isLiquid } = useUIStyle();
   useEffect(() => {
+    if (isLiquid) return undefined;
     const handleEscape = (e) => {
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -26,7 +29,23 @@ export const Modal = ({
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isLiquid]);
+
+  if (isLiquid) {
+    return (
+      <LiquidSheet
+        isOpen={isOpen}
+        onClose={onClose}
+        title={title}
+        size={size}
+        showCloseButton={showCloseButton}
+        closeOnBackdrop={closeOnBackdrop}
+        footer={footer}
+      >
+        {children}
+      </LiquidSheet>
+    );
+  }
 
   const sizeClasses = {
     sm: 'max-w-md',
@@ -117,10 +136,23 @@ export const ConfirmModal = ({
   variant = 'danger',
   icon: Icon
 }) => {
+  const { isLiquid } = useUIStyle();
   const variantClasses = {
     danger: 'bg-red-500 hover:bg-red-600 text-white',
     warning: 'bg-amber-500 hover:bg-amber-600 text-white', 
     info: 'bg-blue-500 hover:bg-blue-600 text-white'
+  };
+
+  const liquidOptics = {
+    danger: { tintColor: '#ef4444', bodyOpacity: 0.34 },
+    warning: { tintColor: '#f59e0b', bodyOpacity: 0.34 },
+    info: { tintColor: '#10b981', bodyOpacity: 0.34 },
+  };
+
+  const liquidTextClasses = {
+    danger: 'text-red-600 dark:text-red-300',
+    warning: 'text-amber-700 dark:text-amber-300',
+    info: 'text-emerald-700 dark:text-emerald-300',
   };
 
   const defaultIcons = {
@@ -152,25 +184,56 @@ export const ConfirmModal = ({
         </p>
         
         <div className="flex gap-3 justify-center">
-          <button
-            onClick={onClose}
-            className="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"
-          >
-            {cancelText}
-          </button>
-          <button
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-            className={cn(
-              "px-4 py-2.5 text-sm font-medium rounded-xl transition-colors flex items-center gap-2",
-              variantClasses[variant]
-            )}
-          >
-            {variant === 'danger' && <Trash weight="duotone" className="w-4 h-4" />}
-            {confirmText}
-          </button>
+          {isLiquid ? (
+            <>
+              <GlassButton
+                size="md"
+                type="button"
+                onClick={onClose}
+                className="!px-5 text-sm font-semibold"
+              >
+                {cancelText}
+              </GlassButton>
+              <GlassButton
+                size="md"
+                type="button"
+                onClick={() => {
+                  onConfirm();
+                  onClose();
+                }}
+                optics={liquidOptics[variant] || liquidOptics.danger}
+                className={cn(
+                  "!px-5 text-sm font-bold",
+                  liquidTextClasses[variant] || liquidTextClasses.danger,
+                )}
+              >
+                {variant === 'danger' && <Trash weight="duotone" className="w-4 h-4" />}
+                <span>{confirmText}</span>
+              </GlassButton>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={onClose}
+                className="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"
+              >
+                {cancelText}
+              </button>
+              <button
+                onClick={() => {
+                  onConfirm();
+                  onClose();
+                }}
+                className={cn(
+                  "px-4 py-2.5 text-sm font-medium rounded-xl transition-colors flex items-center gap-2",
+                  variantClasses[variant]
+                )}
+              >
+                {variant === 'danger' && <Trash weight="duotone" className="w-4 h-4" />}
+                {confirmText}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </Modal>

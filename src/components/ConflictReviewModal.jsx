@@ -13,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { cloudSyncService } from "../services/cloudSyncService";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { LiquidSheet } from "./ui";
 
 const MotionDiv = motion.div;
 
@@ -23,6 +25,7 @@ export default function ConflictReviewModal({
   onCancel,
   userId,
 }) {
+  const { isLiquid } = useUIStyle();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [resolutions, setResolutions] = useState({});
   const [loading, setLoading] = useState(false);
@@ -196,43 +199,8 @@ export default function ConflictReviewModal({
   ).getTime();
   const localIsNewer = localTime > cloudTime;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <MotionDiv
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Warning
-                weight="duotone"
-                className="text-amber-500 dark:text-amber-400 w-5 h-5"
-              />
-            </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                Resolve Conflicts
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Conflict {currentIndex + 1} of {conflicts.length} •{" "}
-                {resolvedCount} resolved, {remainingCount} remaining
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onCancel}
-            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex-shrink-0"
-          >
-            <X weight="duotone" className="text-slate-400 w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+  const contentBody = (
+    <div className="space-y-6">
           {/* Conflict Info */}
           <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-500/10 rounded-2xl border border-amber-200 dark:border-amber-500/20">
             <Warning
@@ -411,55 +379,121 @@ export default function ConflictReviewModal({
               </div>
             </div>
           )}
+    </div>
+  );
+
+  const footerContent = (
+    <div className="flex items-center justify-between w-full">
+      <button
+        onClick={handlePrevious}
+        disabled={currentIndex === 0}
+        className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        <CaretLeft weight="duotone" className="w-5 h-5" />
+        Previous
+      </button>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onCancel}
+          className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleApply}
+          disabled={resolvedCount === 0 || loading}
+          className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        >
+          {loading ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              Applying...
+            </>
+          ) : (
+            <>
+              <Check weight="duotone" className="w-5 h-5" />
+              Apply ({resolvedCount}/{conflicts.length})
+            </>
+          )}
+        </button>
+      </div>
+
+      <button
+        onClick={handleNext}
+        disabled={currentIndex === conflicts.length - 1}
+        className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        Next
+        <CaretRight weight="duotone" className="w-5 h-5" />
+      </button>
+    </div>
+  );
+
+  if (isLiquid) {
+    return (
+      <LiquidSheet
+        isOpen={true}
+        onClose={onCancel}
+        title="Resolve Conflicts"
+        subtitle={`Conflict ${currentIndex + 1} of ${conflicts.length} • ${resolvedCount} resolved, ${remainingCount} remaining`}
+        headerIcon={
+          <div className="w-9 h-9 bg-amber-500/15 rounded-xl flex items-center justify-center flex-shrink-0">
+            <Warning weight="duotone" className="text-amber-500 dark:text-amber-400 w-5 h-5" />
+          </div>
+        }
+        size="xl"
+        bodyClassName="p-4 sm:p-6"
+        footer={footerContent}
+      >
+        {contentBody}
+      </LiquidSheet>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <MotionDiv
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
+              <Warning
+                weight="duotone"
+                className="text-amber-500 dark:text-amber-400 w-5 h-5"
+              />
+            </div>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                Resolve Conflicts
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Conflict {currentIndex + 1} of {conflicts.length} •{" "}
+                {resolvedCount} resolved, {remainingCount} remaining
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onCancel}
+            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex-shrink-0"
+          >
+            <X weight="duotone" className="text-slate-400 w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          {contentBody}
         </div>
 
         {/* Footer */}
         <div className="p-4 sm:p-6 border-t border-slate-200 dark:border-slate-800 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={handlePrevious}
-              disabled={currentIndex === 0}
-              className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition"
-            >
-              <CaretLeft weight="duotone" className="w-5 h-5" />
-              Previous
-            </button>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={onCancel}
-                className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleApply}
-                disabled={resolvedCount === 0 || loading}
-                className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Applying...
-                  </>
-                ) : (
-                  <>
-                    <Check weight="duotone" className="w-5 h-5" />
-                    Apply ({resolvedCount}/{conflicts.length})
-                  </>
-                )}
-              </button>
-            </div>
-
-            <button
-              onClick={handleNext}
-              disabled={currentIndex === conflicts.length - 1}
-              className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition"
-            >
-              Next
-              <CaretRight weight="duotone" className="w-5 h-5" />
-            </button>
-          </div>
+          {footerContent}
         </div>
       </MotionDiv>
     </div>

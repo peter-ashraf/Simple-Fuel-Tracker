@@ -1,8 +1,11 @@
 import { createElement, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { useFuel } from "../hooks/useFuelContext";
 import { useTheme } from "../hooks/useTheme";
-import { Card, Input, Label, cn, Modal, ConfirmModal } from "./ui";
+import { Card, Input, Label, cn, Modal, ConfirmModal, LiquidSheet } from "./ui";
+import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import {
   Trash,
   Plus,
@@ -2474,14 +2477,31 @@ export default function Settings() {
 
       {/* Import Process Components */}
       {isImporting && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-            <p className="font-bold text-slate-900 dark:text-white">
-              {t("analyzing_file")}
-            </p>
+        isLiquid ? (
+          <LiquidSheet
+            isOpen={true}
+            dismissible={false}
+            closeOnBackdrop={false}
+            showCloseButton={false}
+            size="sm"
+          >
+            <div className="py-6 flex flex-col items-center gap-4">
+              <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+              <p className="font-bold text-slate-900 dark:text-white">
+                {t("analyzing_file")}
+              </p>
+            </div>
+          </LiquidSheet>
+        ) : (
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center">
+            <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center gap-4">
+              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <p className="font-bold text-slate-900 dark:text-white">
+                {t("analyzing_file")}
+              </p>
+            </div>
           </div>
-        </div>
+        )
       )}
 
       {importAnalysis && (
@@ -2853,18 +2873,44 @@ export default function Settings() {
       />
 
       {/* Global Setting Toast */}
-      <AnimatePresence>
-        {toastMessage && (
-          <MotionDiv
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-white px-6 py-3 rounded-full shadow-lg z-50 text-sm font-bold"
-          >
-            {toastMessage}
-          </MotionDiv>
+      {isLiquid
+        ? createPortal(
+            <AnimatePresence>
+              {toastMessage && (
+                <MotionDiv
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 20 }}
+                  className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[120] pointer-events-auto"
+                >
+                  <GlassSurface
+                    radius={999}
+                    applyScrim
+                    interactive={false}
+                    optics={{ tintColor: "#10b981", bodyOpacity: 0.28 }}
+                    className="px-6 py-3 shadow-2xl text-sm font-bold text-emerald-700 dark:text-emerald-300"
+                  >
+                    {toastMessage}
+                  </GlassSurface>
+                </MotionDiv>
+              )}
+            </AnimatePresence>,
+            getChromePortalTarget(),
+          )
+        : (
+          <AnimatePresence>
+            {toastMessage && (
+              <MotionDiv
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-white px-6 py-3 rounded-full shadow-lg z-50 text-sm font-bold"
+              >
+                {toastMessage}
+              </MotionDiv>
+            )}
+          </AnimatePresence>
         )}
-      </AnimatePresence>
       <VehiclePhotoStudioModal
         isOpen={photoStudioOpen}
         onClose={() => setPhotoStudioOpen(false)}

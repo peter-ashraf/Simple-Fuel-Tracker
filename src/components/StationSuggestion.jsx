@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { MapPin, NavigationArrow, CircleNotch, WarningCircle, X, ArrowSquareOut, ArrowsClockwise, CaretDown } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '../components/ui';
+import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
+import { LiquidSheet, cn } from '../components/ui';
 import { gasStationService } from '../services/gasStationService';
 import { useUIStyle } from '../hooks/useUIStyle';
 
@@ -93,65 +94,10 @@ export function StationSuggestion({
     window.open(osmUrl, '_blank');
   };
 
-  if (!show) return null;
+  if (!show && !isLiquid) return null;
 
-  return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <MotionDiv
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          onClick={onClose}
-        />
-        
-        {/* Modal Content */}
-        <MotionDiv
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ 
-            type: 'spring', 
-            stiffness: 300, 
-            damping: 25,
-            duration: 0.2 
-          }}
-          className={cn(
-            "relative w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col",
-            isLiquid
-              ? "lg-popover"
-              : "glass-card border border-slate-200 dark:border-slate-800",
-          )}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              Select Gas Station
-            </h3>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleRefresh}
-                disabled={loading || isRefreshing}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Refresh station search"
-              >
-                <ArrowsClockwise weight="duotone" className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              </button>
-              <button
-                onClick={onClose}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                aria-label="Close"
-              >
-                <X weight="duotone" className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto">
+  const bodyContent = (
+    <>
             {/* No Stations Found */}
             {!loading && !error && stations.length === 0 && !showAddStation && (
               <div className="text-center py-8">
@@ -385,6 +331,107 @@ export function StationSuggestion({
                 </button>
               </div>
             )}
+    </>
+  );
+
+  if (isLiquid) {
+    return (
+      <LiquidSheet
+        isOpen={show}
+        onClose={onClose}
+        title="Select Gas Station"
+        size="sm"
+        headerRight={
+          <GlassButton
+            size="sm"
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading || isRefreshing}
+            aria-label="Refresh station search"
+            className="!min-w-[38px] !min-h-[38px] !px-2.5"
+          >
+            <ArrowsClockwise weight="duotone" className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </GlassButton>
+        }
+        footer={
+          stations.length > 0 ? (
+            <div className="w-full flex items-center justify-between gap-2">
+              <GlassButton size="sm" type="button" onClick={onClose} className="!px-4 text-xs font-bold">
+                Cancel
+              </GlassButton>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={handleRefresh}
+                disabled={loading || isRefreshing}
+                optics={{ tintColor: "#10b981", bodyOpacity: 0.3 }}
+                className="!px-4 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+              >
+                <ArrowsClockwise weight="duotone" className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </GlassButton>
+            </div>
+          ) : null
+        }
+      >
+        {bodyContent}
+      </LiquidSheet>
+    );
+  }
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Backdrop */}
+        <MotionDiv
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={onClose}
+        />
+
+        {/* Modal Content */}
+        <MotionDiv
+          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 10 }}
+          transition={{
+            type: 'spring',
+            stiffness: 300,
+            damping: 25,
+            duration: 0.2
+          }}
+          className="relative w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col glass-card border border-slate-200 dark:border-slate-800"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+              Select Gas Station
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleRefresh}
+                disabled={loading || isRefreshing}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Refresh station search"
+              >
+                <ArrowsClockwise weight="duotone" className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                onClick={onClose}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label="Close"
+              >
+                <X weight="duotone" className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto">
+            {bodyContent}
           </div>
 
           {/* Footer */}

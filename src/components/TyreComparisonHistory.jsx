@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Tire, Clock, CaretRight, Trash, Gauge, TrendUp, ArrowCounterClockwise, Check, CheckSquare, Square, X } from '@phosphor-icons/react';
+import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
 import { Card, PageWrapper, ConfirmModal, Modal, cn } from './ui';
 import { useFuel } from '../hooks/useFuelContext';
+import { useUIStyle } from '../hooks/useUIStyle';
+import { getChromePortalTarget } from '../hooks/useLiquidStage';
 import { formatTyreSize } from '../utils/tyreCalculator';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
@@ -109,6 +113,7 @@ const ComparisonDetails = ({ result, isModal = false, t }) => (
 export default function TyreComparisonHistory() {
   const { tyreComparisons, deleteTyreComparison, deleteMultipleTyreComparisons } = useFuel();
   const { t } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null, isBulk: false });
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -270,39 +275,81 @@ export default function TyreComparisonHistory() {
         })}
       </div>
 
-      <AnimatePresence>
-        {isSelectionMode && selectedIds.size > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[90%] sm:max-w-[400px] bg-slate-900 dark:bg-slate-800 text-white rounded-2xl shadow-2xl p-4 flex items-center justify-between z-[100] origin-bottom"
-          >
-             <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold text-sm">
-                   {selectedIds.size}
-                </div>
-                <span className="font-semibold text-sm">{t('selected')}</span>
-             </div>
-             
-             <div className="flex gap-2">
-                <button 
-                  onClick={selectAll}
-                  className="px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 font-semibold text-sm rounded-xl transition-all flex items-center gap-2"
+      {isLiquid
+        ? createPortal(
+            <AnimatePresence>
+              {isSelectionMode && selectedIds.size > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 50 }}
+                  className="fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[400px] z-[120] origin-bottom pointer-events-auto"
                 >
-                  {selectedIds.size === tyreComparisons.length ? <Square weight="duotone" className="w-4 h-4" /> : <CheckSquare weight="duotone" className="w-4 h-4" />}
-                  <span>{selectedIds.size === tyreComparisons.length ? t('deselect') : t('select_all')}</span>
-                </button>
-                <button 
-                  onClick={() => setDeleteModal({ isOpen: true, id: null, isBulk: true })}
-                  className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 font-semibold text-sm rounded-xl transition-all flex items-center gap-2"
-                >
-                  <Trash weight="duotone" className="w-4 h-4" /> {t('delete')}
-                </button>
-             </div>
-          </motion.div>
+                  <GlassSurface radius={22} applyScrim interactive={false} className="p-3 flex items-center justify-between shadow-2xl">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-300 font-bold text-sm">
+                        {selectedIds.size}
+                      </div>
+                      <span className="font-semibold text-sm text-slate-900 dark:text-white">{t('selected')}</span>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <GlassButton size="sm" type="button" onClick={selectAll} className="!min-h-[38px] !px-3 text-xs font-bold">
+                        {selectedIds.size === tyreComparisons.length ? <Square weight="duotone" className="w-4 h-4" /> : <CheckSquare weight="duotone" className="w-4 h-4" />}
+                        <span>{selectedIds.size === tyreComparisons.length ? t('deselect') : t('select_all')}</span>
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        type="button"
+                        onClick={() => setDeleteModal({ isOpen: true, id: null, isBulk: true })}
+                        optics={{ tintColor: "#ef4444", bodyOpacity: 0.34 }}
+                        className="!min-h-[38px] !px-3 text-xs font-bold text-red-600 dark:text-red-300"
+                      >
+                        <Trash weight="duotone" className="w-4 h-4" />
+                        <span>{t('delete')}</span>
+                      </GlassButton>
+                    </div>
+                  </GlassSurface>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            getChromePortalTarget(),
+          )
+        : (
+          <AnimatePresence>
+            {isSelectionMode && selectedIds.size > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 50 }}
+                className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[90%] sm:max-w-[400px] bg-slate-900 dark:bg-slate-800 text-white rounded-2xl shadow-2xl p-4 flex items-center justify-between z-[100] origin-bottom"
+              >
+                 <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold text-sm">
+                       {selectedIds.size}
+                    </div>
+                    <span className="font-semibold text-sm">{t('selected')}</span>
+                 </div>
+                 
+                 <div className="flex gap-2">
+                    <button 
+                      onClick={selectAll}
+                      className="px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 font-semibold text-sm rounded-xl transition-all flex items-center gap-2"
+                    >
+                      {selectedIds.size === tyreComparisons.length ? <Square weight="duotone" className="w-4 h-4" /> : <CheckSquare weight="duotone" className="w-4 h-4" />}
+                      <span>{selectedIds.size === tyreComparisons.length ? t('deselect') : t('select_all')}</span>
+                    </button>
+                    <button 
+                      onClick={() => setDeleteModal({ isOpen: true, id: null, isBulk: true })}
+                      className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 font-semibold text-sm rounded-xl transition-all flex items-center gap-2"
+                    >
+                      <Trash weight="duotone" className="w-4 h-4" /> {t('delete')}
+                    </button>
+                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
-      </AnimatePresence>
 
       <ConfirmModal
         isOpen={deleteModal.isOpen}

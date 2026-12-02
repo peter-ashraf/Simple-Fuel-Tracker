@@ -1,5 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion as Motion, AnimatePresence } from "framer-motion";
+import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import {
   Wrench,
   Plus,
@@ -76,6 +79,7 @@ const ICON_MAP = {
 };
 
 function MaintenanceUndoToast({ title, label, t, onUndo, onClose }) {
+  const { isLiquid } = useUIStyle();
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
@@ -87,6 +91,50 @@ function MaintenanceUndoToast({ title, label, t, onUndo, onClose }) {
 
     return () => clearInterval(interval);
   }, []);
+
+  if (isLiquid) {
+    return createPortal(
+      <Motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        className="fixed bottom-24 left-1/2 z-[120] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 pointer-events-auto"
+      >
+        <GlassSurface radius={24} applyScrim interactive={false} className="p-3.5 shadow-2xl">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-black text-slate-900 dark:text-white">
+                {title || t("maintenance_deleted_pending")}
+              </p>
+              <p className="truncate text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {label} - {countdown}s
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={onUndo}
+                optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                className="!min-h-[38px] !px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+              >
+                {t("undo")}
+              </GlassButton>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={onClose}
+                className="!min-h-[38px] !px-3 text-xs font-bold"
+              >
+                {t("close")}
+              </GlassButton>
+            </div>
+          </div>
+        </GlassSurface>
+      </Motion.div>,
+      getChromePortalTarget(),
+    );
+  }
 
   return (
     <Motion.div
