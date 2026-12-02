@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { Card, Input, Label, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
+import { Card, Input, Label, LiquidSlider, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
 import { useFuel } from "../../hooks/useFuelContext";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import {
@@ -406,17 +406,14 @@ export default function TripCostEstimator() {
               </div>
             </div>
             {isLiquid && (
-              <input
-                type="range"
-                min="20"
-                max="800"
-                step="10"
+              <LiquidSlider
+                min={20}
+                max={800}
+                step={10}
                 value={Math.min(800, Math.max(20, Number(tripDistance) || 100))}
-                onChange={(e) => setTripDistance(e.target.value)}
-                className="hud-range mt-2 w-full cursor-pointer bg-slate-300 dark:bg-white/15"
-                style={{
-                  background: `linear-gradient(to right, #10b981 0%, #06b6d4 ${Math.min(100, Math.max(0, ((Number(tripDistance) || 100) - 20) / 7.8))}%, rgba(148,163,184,0.28) ${Math.min(100, Math.max(0, ((Number(tripDistance) || 100) - 20) / 7.8))}%, rgba(148,163,184,0.28) 100%)`,
-                }}
+                onValueChange={(next) => setTripDistance(String(Math.round(next)))}
+                ariaLabel={t("distance")}
+                className="mt-2"
               />
             )}
           </div>

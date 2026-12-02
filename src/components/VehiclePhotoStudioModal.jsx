@@ -8,7 +8,9 @@ import {
   SpinnerGap,
 } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
-import { Modal, cn } from "./ui";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
+import { LiquidSlider, LiquidSwitch, Modal, cn } from "./ui";
+import { useUIStyle } from "../hooks/useUIStyle";
 
 export default function VehiclePhotoStudioModal({
   isOpen,
@@ -17,6 +19,7 @@ export default function VehiclePhotoStudioModal({
   studio,
 }) {
   const { t, i18n } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const isRtl = i18n.language.startsWith("ar");
   const fileInputRef = useRef(null);
 
@@ -110,29 +113,36 @@ export default function VehiclePhotoStudioModal({
               {t("remove_background_hint")}
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={removeBgOnUpload}
-            onClick={() => setRemoveBgOnUpload((prev) => !prev)}
-            className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-              removeBgOnUpload ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600",
-            )}
-          >
-            <span
-              className={cn(
-                "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
-                removeBgOnUpload
-                  ? isRtl
-                    ? "-translate-x-6"
-                    : "translate-x-6"
-                  : isRtl
-                    ? "-translate-x-1"
-                    : "translate-x-1",
-              )}
-            />
-          </button>
+          <LiquidSwitch
+            checked={removeBgOnUpload}
+            onCheckedChange={setRemoveBgOnUpload}
+            ariaLabel={t("remove_background")}
+            classicFallback={
+              <button
+                type="button"
+                role="switch"
+                aria-checked={removeBgOnUpload}
+                onClick={() => setRemoveBgOnUpload((prev) => !prev)}
+                className={cn(
+                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                  removeBgOnUpload ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
+                    removeBgOnUpload
+                      ? isRtl
+                        ? "-translate-x-6"
+                        : "translate-x-6"
+                      : isRtl
+                        ? "-translate-x-1"
+                        : "translate-x-1",
+                  )}
+                />
+              </button>
+            }
+          />
         </div>
 
         {/* Upload Button + Status */}
@@ -231,109 +241,190 @@ export default function VehiclePhotoStudioModal({
 
         {/* 6-Axis Framing Sliders */}
         <div className="grid grid-cols-2 gap-3 text-[11px]">
-          <label className="space-y-1">
+          <div className="space-y-1">
             <div className="flex justify-between font-bold">
               <span className="text-slate-500">Zoom</span>
               <span className="text-emerald-500">{settings.zoom.toFixed(2)}x</span>
             </div>
-            <input
-              type="range"
-              min="0.6"
-              max="1.8"
-              step="0.02"
-              value={settings.zoom}
-              onChange={(e) => updateSettings({ zoom: parseFloat(e.target.value) })}
-              className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
-            />
-          </label>
+            {isLiquid ? (
+              <LiquidSlider
+                min={0.6}
+                max={1.8}
+                step={0.02}
+                value={settings.zoom}
+                onValueChange={(v) => updateSettings({ zoom: Number(v.toFixed(2)) })}
+                ariaLabel="Zoom"
+              />
+            ) : (
+              <input
+                type="range"
+                min="0.6"
+                max="1.8"
+                step="0.02"
+                value={settings.zoom}
+                onChange={(e) => updateSettings({ zoom: parseFloat(e.target.value) })}
+                className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
+              />
+            )}
+          </div>
 
-          <label className="space-y-1">
+          <div className="space-y-1">
             <div className="flex justify-between font-bold">
               <span className="text-slate-500">Offset X</span>
               <span className="text-cyan-500">{settings.offsetX}px</span>
             </div>
-            <input
-              type="range"
-              min="-120"
-              max="120"
-              step="2"
-              value={settings.offsetX}
-              onChange={(e) => updateSettings({ offsetX: parseInt(e.target.value, 10) })}
-              className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
-            />
-          </label>
+            {isLiquid ? (
+              <LiquidSlider
+                min={-120}
+                max={120}
+                step={2}
+                value={settings.offsetX}
+                onValueChange={(v) => updateSettings({ offsetX: Math.round(v) })}
+                ariaLabel="Offset X"
+              />
+            ) : (
+              <input
+                type="range"
+                min="-120"
+                max="120"
+                step="2"
+                value={settings.offsetX}
+                onChange={(e) => updateSettings({ offsetX: parseInt(e.target.value, 10) })}
+                className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
+              />
+            )}
+          </div>
 
-          <label className="space-y-1">
+          <div className="space-y-1">
             <div className="flex justify-between font-bold">
               <span className="text-slate-500">Offset Y</span>
               <span className="text-cyan-500">{settings.offsetY}px</span>
             </div>
-            <input
-              type="range"
-              min="-80"
-              max="80"
-              step="2"
-              value={settings.offsetY}
-              onChange={(e) => updateSettings({ offsetY: parseInt(e.target.value, 10) })}
-              className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
-            />
-          </label>
+            {isLiquid ? (
+              <LiquidSlider
+                min={-80}
+                max={80}
+                step={2}
+                value={settings.offsetY}
+                onValueChange={(v) => updateSettings({ offsetY: Math.round(v) })}
+                ariaLabel="Offset Y"
+              />
+            ) : (
+              <input
+                type="range"
+                min="-80"
+                max="80"
+                step="2"
+                value={settings.offsetY}
+                onChange={(e) => updateSettings({ offsetY: parseInt(e.target.value, 10) })}
+                className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
+              />
+            )}
+          </div>
 
-          <label className="space-y-1">
+          <div className="space-y-1">
             <div className="flex justify-between font-bold">
               <span className="text-slate-500">Rotate</span>
               <span className="text-emerald-500">{settings.rotate}°</span>
             </div>
-            <input
-              type="range"
-              min="-45"
-              max="45"
-              step="1"
-              value={settings.rotate}
-              onChange={(e) => updateSettings({ rotate: parseInt(e.target.value, 10) })}
-              className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
-            />
-          </label>
+            {isLiquid ? (
+              <LiquidSlider
+                min={-45}
+                max={45}
+                step={1}
+                value={settings.rotate}
+                onValueChange={(v) => updateSettings({ rotate: Math.round(v) })}
+                ariaLabel="Rotate"
+              />
+            ) : (
+              <input
+                type="range"
+                min="-45"
+                max="45"
+                step="1"
+                value={settings.rotate}
+                onChange={(e) => updateSettings({ rotate: parseInt(e.target.value, 10) })}
+                className="hud-range w-full cursor-pointer bg-slate-200 dark:bg-white/15"
+              />
+            )}
+          </div>
         </div>
 
         {/* Flip / Reset Actions */}
         <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => updateSettings({ flipX: !settings.flipX })}
-            className={cn(
-              "flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition-colors",
-              settings.flipX
-                ? "bg-emerald-500 text-white"
-                : "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
-            )}
-          >
-            <ArrowsLeftRight weight="duotone" className="h-3.5 w-3.5" />
-            <span>{t("flip_horizontal")}</span>
-          </button>
+          {isLiquid ? (
+            <>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={() => updateSettings({ flipX: !settings.flipX })}
+                optics={settings.flipX ? { tintColor: "#10b981", bodyOpacity: 0.34 } : undefined}
+                className={cn("w-full !px-2 text-[11px] font-bold", settings.flipX && "text-emerald-700 dark:text-emerald-300")}
+              >
+                <ArrowsLeftRight weight="duotone" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{t("flip_horizontal")}</span>
+              </GlassButton>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={() => updateSettings({ flipY: !settings.flipY })}
+                optics={settings.flipY ? { tintColor: "#10b981", bodyOpacity: 0.34 } : undefined}
+                className={cn("w-full !px-2 text-[11px] font-bold", settings.flipY && "text-emerald-700 dark:text-emerald-300")}
+              >
+                <ArrowsDownUp weight="duotone" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{t("flip_vertical")}</span>
+              </GlassButton>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={resetToDefaultStudio}
+                optics={{ tintColor: "#06b6d4", bodyOpacity: 0.24 }}
+                className="w-full !px-2 text-[11px] font-bold text-cyan-700 dark:text-cyan-300"
+              >
+                <ArrowCounterClockwise weight="duotone" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{hasCustomImage ? t("remove_photo") : t("reset_studio")}</span>
+              </GlassButton>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => updateSettings({ flipX: !settings.flipX })}
+                className={cn(
+                  "flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition-colors",
+                  settings.flipX
+                    ? "bg-emerald-500 text-white"
+                    : "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
+                )}
+              >
+                <ArrowsLeftRight weight="duotone" className="h-3.5 w-3.5" />
+                <span>{t("flip_horizontal")}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => updateSettings({ flipY: !settings.flipY })}
-            className={cn(
-              "flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition-colors",
-              settings.flipY
-                ? "bg-emerald-500 text-white"
-                : "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
-            )}
-          >
-            <ArrowsDownUp weight="duotone" className="h-3.5 w-3.5" />
-            <span>{t("flip_vertical")}</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ flipY: !settings.flipY })}
+                className={cn(
+                  "flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition-colors",
+                  settings.flipY
+                    ? "bg-emerald-500 text-white"
+                    : "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
+                )}
+              >
+                <ArrowsDownUp weight="duotone" className="h-3.5 w-3.5" />
+                <span>{t("flip_vertical")}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={resetToDefaultStudio}
-            className="flex items-center justify-center gap-1 rounded-xl bg-cyan-500/15 py-2 text-[11px] font-bold text-cyan-600 dark:text-cyan-400"
-          >
-            <ArrowCounterClockwise weight="duotone" className="h-3.5 w-3.5" />
-            <span>{hasCustomImage ? t("remove_photo") : t("reset_studio")}</span>
-          </button>
+              <button
+                type="button"
+                onClick={resetToDefaultStudio}
+                className="flex items-center justify-center gap-1 rounded-xl bg-cyan-500/15 py-2 text-[11px] font-bold text-cyan-600 dark:text-cyan-400"
+              >
+                <ArrowCounterClockwise weight="duotone" className="h-3.5 w-3.5" />
+                <span>{hasCustomImage ? t("remove_photo") : t("reset_studio")}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </Modal>

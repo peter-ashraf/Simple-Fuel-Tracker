@@ -10,7 +10,7 @@ import {
   preparePredictiveData,
 } from "../utils/aiDataPrep";
 import { useTranslation } from "react-i18next";
-import { GlassOrb } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassOrb } from "@pavlonekrasov/liquid-glass-web";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
 import { getChromePortalTarget } from "../hooks/useLiquidStage";
@@ -502,22 +502,48 @@ export default function AIInsightsModal() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleModeSelect(null)}
-                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-                      >
-                        Choose another feature
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleGenerate}
-                        disabled={!hasEnoughData || isLoading}
-                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {isLoading ? "Generating..." : "Generate"}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+                      {isLiquid ? (
+                        <>
+                          <GlassButton
+                            size="sm"
+                            type="button"
+                            onClick={() => handleModeSelect(null)}
+                            className="!px-4 text-xs font-semibold"
+                          >
+                            Choose another feature
+                          </GlassButton>
+                          <GlassButton
+                            size="sm"
+                            type="button"
+                            onClick={handleGenerate}
+                            disabled={!hasEnoughData || isLoading}
+                            optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                            className={cn("!px-4 text-xs font-bold text-emerald-700 dark:text-emerald-300", (!hasEnoughData || isLoading) && "opacity-45 pointer-events-none")}
+                          >
+                            <span>{isLoading ? "Generating..." : "Generate"}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </GlassButton>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleModeSelect(null)}
+                            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                          >
+                            Choose another feature
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleGenerate}
+                            disabled={!hasEnoughData || isLoading}
+                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isLoading ? "Generating..." : "Generate"}
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 

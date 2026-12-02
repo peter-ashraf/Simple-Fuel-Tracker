@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LiquidSlider } from "./LiquidSlider";
 
 const cn = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -217,18 +218,14 @@ export function LiquidTankOrb({
             </span>
           </div>
 
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
+          <LiquidSlider
             value={pct}
+            onValueChange={(next) => onChange?.(Math.round(next))}
+            min={0}
+            max={100}
+            step={1}
             disabled={disabled}
-            onChange={(e) => onChange?.(Number(e.target.value))}
-            className="hud-range w-full cursor-pointer bg-slate-300 disabled:cursor-not-allowed dark:bg-white/15"
-            style={{
-              background: `linear-gradient(to right, ${col.main} 0%, ${col.main} ${pct}%, rgba(148,163,184,0.28) ${pct}%, rgba(148,163,184,0.28) 100%)`,
-            }}
+            ariaLabel={t("liquid_tank_level")}
           />
 
           <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">

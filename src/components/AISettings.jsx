@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Card } from "./ui";
+import { createElement, useState } from "react";
+import { Card, LiquidSwitch } from "./ui";
 import { Sparkle, CheckCircle, WarningCircle, ArrowClockwise, ChartLine, Gauge, CurrencyDollar, Drop, Wrench, CaretDown, Check } from "@phosphor-icons/react";
 import { aiService } from "../services/aiService";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
-import { GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 export default function AISettings() {
@@ -79,28 +79,47 @@ export default function AISettings() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleTestConnection}
-          disabled={isTesting}
-          className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 shadow-lg ${
-            isLiquid
-              ? "cta-shimmer bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-cyan-500/20"
-              : "bg-purple-500 hover:bg-purple-400 shadow-purple-500/20"
-          }`}
-        >
-          {isTesting ? (
-            <>
-              <ArrowClockwise weight="duotone" className="h-4 w-4 animate-spin" />
-              Testing...
-            </>
-          ) : (
-            <>
-              <Sparkle weight="duotone" className="h-4 w-4" />
-              Test Connection
-            </>
-          )}
-        </button>
+        {isLiquid ? (
+          <GlassButton
+            size="md"
+            type="button"
+            onClick={handleTestConnection}
+            disabled={isTesting}
+            optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+            className="w-full text-sm font-bold text-emerald-700 dark:text-emerald-300"
+          >
+            {isTesting ? (
+              <>
+                <ArrowClockwise weight="duotone" className="h-4 w-4 animate-spin" />
+                <span>Testing...</span>
+              </>
+            ) : (
+              <>
+                <Sparkle weight="duotone" className="h-4 w-4" />
+                <span>Test Connection</span>
+              </>
+            )}
+          </GlassButton>
+        ) : (
+          <button
+            type="button"
+            onClick={handleTestConnection}
+            disabled={isTesting}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 shadow-lg bg-purple-500 hover:bg-purple-400 shadow-purple-500/20"
+          >
+            {isTesting ? (
+              <>
+                <ArrowClockwise weight="duotone" className="h-4 w-4 animate-spin" />
+                Testing...
+              </>
+            ) : (
+              <>
+                <Sparkle weight="duotone" className="h-4 w-4" />
+                Test Connection
+              </>
+            )}
+          </button>
+        )}
 
         {testStatus !== "idle" && (
           <div
@@ -159,23 +178,30 @@ export default function AISettings() {
               Toggle whether the AI assistant button appears on Dashboard and Analytics.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={floatingButtonsEnabled}
-            onClick={() => setFloatingButtonsEnabled((prev) => !prev)}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              floatingButtonsEnabled
-                ? "bg-emerald-500"
-                : "bg-slate-300 dark:bg-slate-600"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                floatingButtonsEnabled ? "translate-x-6" : "translate-x-1"
-              }`}
-            />
-          </button>
+          <LiquidSwitch
+            checked={floatingButtonsEnabled}
+            onCheckedChange={setFloatingButtonsEnabled}
+            ariaLabel="Floating AI Button"
+            classicFallback={
+              <button
+                type="button"
+                role="switch"
+                aria-checked={floatingButtonsEnabled}
+                onClick={() => setFloatingButtonsEnabled((prev) => !prev)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  floatingButtonsEnabled
+                    ? "bg-emerald-500"
+                    : "bg-slate-300 dark:bg-slate-600"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    floatingButtonsEnabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            }
+          />
         </div>
       </Card>
 
@@ -189,23 +215,30 @@ export default function AISettings() {
               Show AI-powered insights and alerts on your dashboard.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dashboardInsightsEnabled}
-            onClick={() => setDashboardInsightsEnabled((prev) => !prev)}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              dashboardInsightsEnabled
-                ? "bg-emerald-500"
-                : "bg-slate-300 dark:bg-slate-600"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                dashboardInsightsEnabled ? "translate-x-6" : "translate-x-1"
-              }`}
-            />
-          </button>
+          <LiquidSwitch
+            checked={dashboardInsightsEnabled}
+            onCheckedChange={setDashboardInsightsEnabled}
+            ariaLabel="Dashboard Insights"
+            classicFallback={
+              <button
+                type="button"
+                role="switch"
+                aria-checked={dashboardInsightsEnabled}
+                onClick={() => setDashboardInsightsEnabled((prev) => !prev)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  dashboardInsightsEnabled
+                    ? "bg-emerald-500"
+                    : "bg-slate-300 dark:bg-slate-600"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    dashboardInsightsEnabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            }
+          />
         </div>
       </Card>
 
@@ -221,149 +254,55 @@ export default function AISettings() {
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Drop weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Fuel Usage</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.fuelUsage}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, fuelUsage: !prev.fuelUsage }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.fuelUsage
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.fuelUsage ? "translate-x-5" : "translate-x-1"
-                  }`}
+            {[
+              { key: "fuelUsage", label: "Fuel Usage", icon: Drop },
+              { key: "averageMileage", label: "Average Mileage", icon: Gauge },
+              { key: "averageCost", label: "Average Cost", icon: CurrencyDollar },
+              { key: "priceTrends", label: "Price Trends", icon: ChartLine },
+              { key: "efficiency", label: "Efficiency", icon: Gauge },
+              { key: "maintenance", label: "Maintenance", icon: Wrench },
+            ].map(({ key, label, icon }) => (
+              <div key={key} className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  {createElement(icon, {
+                    weight: "duotone",
+                    className: `h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`,
+                  })}
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{label}</p>
+                </div>
+                <LiquidSwitch
+                  checked={insightPreferences[key]}
+                  onCheckedChange={(next) =>
+                    setInsightPreferences((prev) => ({ ...prev, [key]: next }))
+                  }
+                  ariaLabel={label}
+                  classicFallback={
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={insightPreferences[key]}
+                      onClick={() =>
+                        setInsightPreferences((prev) => ({
+                          ...prev,
+                          [key]: !prev[key],
+                        }))
+                      }
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                        insightPreferences[key]
+                          ? "bg-emerald-500"
+                          : "bg-slate-300 dark:bg-slate-600"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                          insightPreferences[key] ? "translate-x-5" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  }
                 />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Gauge weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Average Mileage</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.averageMileage}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, averageMileage: !prev.averageMileage }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.averageMileage
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.averageMileage ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <CurrencyDollar weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Average Cost</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.averageCost}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, averageCost: !prev.averageCost }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.averageCost
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.averageCost ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <ChartLine weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Price Trends</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.priceTrends}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, priceTrends: !prev.priceTrends }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.priceTrends
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.priceTrends ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Gauge weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Efficiency</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.efficiency}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, efficiency: !prev.efficiency }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.efficiency
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.efficiency ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Wrench weight="duotone" className={`h-4 w-4 ${isLiquid ? "text-cyan-500" : "text-purple-500"}`} />
-                <p className="text-sm text-slate-700 dark:text-slate-300">Maintenance</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={insightPreferences.maintenance}
-                onClick={() => setInsightPreferences(prev => ({ ...prev, maintenance: !prev.maintenance }))}
-                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                  insightPreferences.maintenance
-                    ? "bg-emerald-500"
-                    : "bg-slate-300 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                    insightPreferences.maintenance ? "translate-x-5" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
+            ))}
           </div>
         </Card>
       )}

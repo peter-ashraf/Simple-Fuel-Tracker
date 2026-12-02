@@ -22,7 +22,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { gasStationService } from "../services/gasStationService";
 import { calculateTripMetrics } from "../utils/calculations";
 import { StationSuggestion } from "./StationSuggestion";
-import { ConfirmModal, LiquidSheet, LiquidTankOrb, cn } from "./ui";
+import { ConfirmModal, LiquidSegmentedControl, LiquidSheet, LiquidTankOrb, cn } from "./ui";
 
 const safeEvalMath = (rawExpr) => {
   const normalized = String(rawExpr || "0")
@@ -711,27 +711,16 @@ export default function LiquidFillUpSheet() {
           {mode === "keypad" && (
             <div className="space-y-2.5">
               {/* Fuel Grade Chips */}
-              <div className="grid grid-cols-3 gap-1.5">
-                {["92", "95", "diesel"].map((grade) => {
-                  const active = selectedFuelType === grade;
-                  return (
-                    <button
-                      key={grade}
-                      type="button"
-                      onClick={() => handleGradeChange(grade)}
-                      className={cn(
-                        "rounded-xl border py-1.5 text-[11px] font-bold transition-all active:scale-95",
-                        active
-                          ? "border-cyan-400 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
-                          : "border-slate-200 bg-white/70 text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400",
-                      )}
-                    >
-                      {grade === "diesel" ? t("petrol_diesel") : `P${grade}`} ·{" "}
-                      {Number(fuelPrices[grade] || 0).toFixed(2)}
-                    </button>
-                  );
-                })}
-              </div>
+              <LiquidSegmentedControl
+                value={selectedFuelType}
+                onChange={handleGradeChange}
+                ariaLabel={t("fuel_type")}
+                buttonClassName="text-[11px] !min-h-[34px]"
+                options={["92", "95", "diesel"].map((grade) => ({
+                  id: grade,
+                  label: `${grade === "diesel" ? t("petrol_diesel") : `P${grade}`} · ${Number(fuelPrices[grade] || 0).toFixed(2)}`,
+                }))}
+              />
 
               {/* Row 1: Odometer & Liters Side-by-Side */}
               <div className="grid grid-cols-2 gap-2">

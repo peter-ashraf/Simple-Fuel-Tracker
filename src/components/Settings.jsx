@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { useFuel } from "../hooks/useFuelContext";
 import { useTheme } from "../hooks/useTheme";
-import { Card, Input, Label, cn, Modal, ConfirmModal, LiquidSheet } from "./ui";
+import { Card, Input, Label, cn, Modal, ConfirmModal, LiquidSheet, LiquidSwitch, LiquidSegmentedControl } from "./ui";
 import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import {
   Trash,
@@ -964,61 +964,64 @@ export default function Settings() {
           </p>
         </div>
 
-        <div
-          className={cn(
-            "rounded-2xl p-1",
-            isLiquid
-              ? "lg-surface"
-              : "bg-slate-100 shadow-sm ring-1 ring-slate-200/70 backdrop-blur dark:bg-slate-950/90 dark:ring-slate-800/80",
-          )}
-        >
-          <div className="grid grid-cols-5 gap-1">
-            {settingsSections.map(({ id, label, icon: Icon }) => {
-              const isActive = activeSettingsSection === id;
+        {isLiquid ? (
+          <LiquidSegmentedControl
+            value={activeSettingsSection}
+            onChange={setActiveSettingsSection}
+            ariaLabel={t("settings")}
+            buttonClassName="min-h-12"
+            options={settingsSections.map(({ id, label, icon: Icon }) => ({
+              id,
+              label: <span className="hidden sm:inline">{label}</span>,
+              icon: createElement(Icon, {
+                weight: "duotone",
+                className: "h-4 w-4 shrink-0",
+              }),
+            }))}
+          />
+        ) : (
+          <div className="rounded-2xl p-1 bg-slate-100 shadow-sm ring-1 ring-slate-200/70 backdrop-blur dark:bg-slate-950/90 dark:ring-slate-800/80">
+            <div className="grid grid-cols-5 gap-1">
+              {settingsSections.map(({ id, label, icon: Icon }) => {
+                const isActive = activeSettingsSection === id;
 
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveSettingsSection(id)}
-                  className={cn(
-                    "relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors",
-                    isActive
-                      ? isLiquid
-                        ? "text-white"
-                        : "text-slate-950 dark:text-white"
-                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-                  )}
-                  aria-pressed={isActive}
-                >
-                  {isActive && (
-                    <MotionDiv
-                      layoutId="settingsSectionTab"
-                      className={cn(
-                        "absolute inset-0 rounded-xl shadow-sm",
-                        isLiquid
-                          ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
-                          : "bg-white dark:bg-slate-800",
-                      )}
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 32,
-                      }}
-                    />
-                  )}
-                  {createElement(Icon, {
-                    weight: "duotone",
-                    className: "relative z-10 h-4 w-4",
-                  })}
-                  <span className="relative z-10 hidden sm:inline">
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveSettingsSection(id)}
+                    className={cn(
+                      "relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors",
+                      isActive
+                        ? "text-slate-950 dark:text-white"
+                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+                    )}
+                    aria-pressed={isActive}
+                  >
+                    {isActive && (
+                      <MotionDiv
+                        layoutId="settingsSectionTab"
+                        className="absolute inset-0 rounded-xl shadow-sm bg-white dark:bg-slate-800"
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 32,
+                        }}
+                      />
+                    )}
+                    {createElement(Icon, {
+                      weight: "duotone",
+                      className: "relative z-10 h-4 w-4",
+                    })}
+                    <span className="relative z-10 hidden sm:inline">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-8 pt-4 no-scrollbar">
@@ -1478,17 +1481,24 @@ export default function Settings() {
                   : t("app_notifications_disabled")}
               </p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={notificationsEnabled}
-              onClick={handleToggleNotifications}
-              className={`relative ms-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${notificationsEnabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notificationsEnabled ? (isRtl ? "-translate-x-6" : "translate-x-6") : isRtl ? "-translate-x-1" : "translate-x-1"}`}
-              />
-            </button>
+            <LiquidSwitch
+              checked={notificationsEnabled}
+              onCheckedChange={handleToggleNotifications}
+              ariaLabel={t("app_notifications")}
+              classicFallback={
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notificationsEnabled}
+                  onClick={handleToggleNotifications}
+                  className={`relative ms-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${notificationsEnabled ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notificationsEnabled ? (isRtl ? "-translate-x-6" : "translate-x-6") : isRtl ? "-translate-x-1" : "translate-x-1"}`}
+                  />
+                </button>
+              }
+            />
           </div>
           {notificationError && (
             <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
@@ -2126,16 +2136,28 @@ export default function Settings() {
                         : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400",
                     )}
                   >
-                    <input
-                      type="checkbox"
+                    <LiquidSwitch
                       checked={cloudRestoreFilters[type.id]}
-                      onChange={(event) =>
+                      onCheckedChange={(next) =>
                         setCloudRestoreFilters((prev) => ({
                           ...prev,
-                          [type.id]: event.target.checked,
+                          [type.id]: next,
                         }))
                       }
-                      className="h-4 w-4 accent-emerald-500"
+                      ariaLabel={type.label}
+                      classicFallback={
+                        <input
+                          type="checkbox"
+                          checked={cloudRestoreFilters[type.id]}
+                          onChange={(event) =>
+                            setCloudRestoreFilters((prev) => ({
+                              ...prev,
+                              [type.id]: event.target.checked,
+                            }))
+                          }
+                          className="h-4 w-4 accent-emerald-500"
+                        />
+                      }
                     />
                     {type.label}
                   </label>
@@ -2143,26 +2165,38 @@ export default function Settings() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
-              {[
-                { id: "single", label: "Single day" },
-                { id: "range", label: "Date interval" },
-              ].map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => setCloudRestoreDateMode(mode.id)}
-                  className={cn(
-                    "rounded-xl px-3 py-2 text-xs font-black transition",
-                    cloudRestoreDateMode === mode.id
-                      ? "bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-white"
-                      : "text-slate-500 dark:text-slate-400",
-                  )}
-                >
-                  {mode.label}
-                </button>
-              ))}
-            </div>
+            {isLiquid ? (
+              <LiquidSegmentedControl
+                value={cloudRestoreDateMode}
+                onChange={setCloudRestoreDateMode}
+                ariaLabel="Date mode"
+                options={[
+                  { id: "single", label: "Single day" },
+                  { id: "range", label: "Date interval" },
+                ]}
+              />
+            ) : (
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
+                {[
+                  { id: "single", label: "Single day" },
+                  { id: "range", label: "Date interval" },
+                ].map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setCloudRestoreDateMode(mode.id)}
+                    className={cn(
+                      "rounded-xl px-3 py-2 text-xs font-black transition",
+                      cloudRestoreDateMode === mode.id
+                        ? "bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-white"
+                        : "text-slate-500 dark:text-slate-400",
+                    )}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {cloudRestoreDateMode === "single" ? (
               <div className="space-y-2">
@@ -2211,13 +2245,20 @@ export default function Settings() {
 
             <div className="flex items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                <input
-                  type="checkbox"
+                <LiquidSwitch
                   checked={cloudRestoreIncludeDeleted}
-                  onChange={(event) =>
-                    setCloudRestoreIncludeDeleted(event.target.checked)
+                  onCheckedChange={setCloudRestoreIncludeDeleted}
+                  ariaLabel="Include deleted records"
+                  classicFallback={
+                    <input
+                      type="checkbox"
+                      checked={cloudRestoreIncludeDeleted}
+                      onChange={(event) =>
+                        setCloudRestoreIncludeDeleted(event.target.checked)
+                      }
+                      className="h-4 w-4 accent-amber-500"
+                    />
                   }
-                  className="h-4 w-4 accent-amber-500"
                 />
                 Include deleted records
               </label>

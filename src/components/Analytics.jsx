@@ -1,5 +1,5 @@
 import { useFuel } from '../hooks/useFuelContext';
-import { Card, MetricCard, PageWrapper, cn } from './ui';
+import { Card, MetricCard, PageWrapper, LiquidSegmentedControl, cn } from './ui';
 import AIInsightsModal from './AIInsightsModal';
 import { calculateAverageDailyDistance, calculateTripMetrics } from '../utils/calculations';
 import { format } from 'date-fns';
@@ -952,37 +952,24 @@ export default function Analytics() {
         </div>
 
         {isLiquid && (
-          <div className="lg-surface grid grid-cols-4 gap-1 rounded-2xl p-1">
-            {graphs.map((g, idx) => {
-              const isActive = activeGraphIndex === idx;
+          <LiquidSegmentedControl
+            value={graphs[activeGraphIndex]?.id}
+            onChange={(id) => {
+              const idx = graphs.findIndex((g) => g.id === id);
+              if (idx !== -1) paginate(idx);
+            }}
+            ariaLabel={t("analytics")}
+            buttonClassName="text-[11px] !min-h-[34px]"
+            options={graphs.map((g) => {
               const shortNames = {
                 efficiency: 'Eff',
                 spending: 'Spend',
                 price: 'Price',
                 costs: 'Trips',
               };
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => paginate(idx)}
-                  className={cn(
-                    "relative rounded-xl py-1.5 text-[11px] font-bold transition-colors",
-                    isActive ? "text-white" : "text-slate-500 dark:text-slate-400",
-                  )}
-                >
-                  {isActive && (
-                    <MotionDiv
-                      layoutId="liquidAnalyticsGraphTab"
-                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-sm"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative z-10">{shortNames[g.id] || g.title}</span>
-                </button>
-              );
+              return { id: g.id, label: shortNames[g.id] || g.title };
             })}
-          </div>
+          />
         )}
         
         <div className="relative min-h-[350px]">

@@ -42,6 +42,7 @@ import { serviceHistoryPdf } from "../services/serviceHistoryPdf";
 import {
   Card,
   ConfirmModal,
+  LiquidSegmentedControl,
   LiquidToolsHeader,
   Modal,
   Input,
@@ -888,40 +889,41 @@ export default function Maintenance() {
           </h2>
         </div>
 
-        <div
-          className={cn(
-            "flex gap-2 p-1 rounded-2xl relative z-20",
-            isLiquid ? "lg-surface" : "bg-slate-100 dark:bg-slate-900/50",
-          )}
-        >
-          {["overview", "history", "settings"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold capitalize transition-all ${
-                activeTab === tab
-                  ? isLiquid
-                    ? "text-white"
-                    : "text-slate-900 dark:text-white"
-                  : "text-slate-500"
-              }`}
-            >
-              {activeTab === tab && (
-                <Motion.div
-                  layoutId="maintenanceActiveTab"
-                  className={cn(
-                    "absolute inset-0 rounded-xl shadow-sm",
-                    isLiquid
-                      ? "bg-gradient-to-r from-emerald-500 to-cyan-500"
-                      : "bg-white dark:bg-slate-800",
-                  )}
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{t(tab)}</span>
-            </button>
-          ))}
-        </div>
+        {isLiquid ? (
+          <LiquidSegmentedControl
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel={t("maintenance")}
+            className="relative z-20"
+            options={["overview", "history", "settings"].map((tab) => ({
+              id: tab,
+              label: t(tab),
+            }))}
+          />
+        ) : (
+          <div className="flex gap-2 p-1 rounded-2xl relative z-20 bg-slate-100 dark:bg-slate-900/50">
+            {["overview", "history", "settings"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold capitalize transition-all ${
+                  activeTab === tab
+                    ? "text-slate-900 dark:text-white"
+                    : "text-slate-500"
+                }`}
+              >
+                {activeTab === tab && (
+                  <Motion.div
+                    layoutId="maintenanceActiveTab"
+                    className="absolute inset-0 rounded-xl shadow-sm bg-white dark:bg-slate-800"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{t(tab)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-24 no-scrollbar">
