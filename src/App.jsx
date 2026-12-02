@@ -28,6 +28,8 @@ import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
+import LiquidTabBar, { LiquidGlassStage } from "./components/LiquidTabBar";
+import { GlassStage } from "@pavlonekrasov/liquid-glass-web";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
 
@@ -685,7 +687,7 @@ export default function App() {
     (!location.pathname.startsWith("/trip-estimator") &&
       !location.pathname.startsWith("/tyre-calculator"));
 
-  return (
+  const shell = (
     <div
       className={cn(
         "app-shell max-w-lg mx-auto relative overflow-hidden flex flex-col transition-colors duration-300",
@@ -780,21 +782,17 @@ export default function App() {
       </main>
 
       {/* Bottom Tab Bar */}
-      {showBottomNav && (
+      {showBottomNav && !isLiquid && (
         <nav
           className={cn(
             "fixed bottom-0 left-0 right-0 z-50 transition-colors duration-300",
-            isLiquid
-              ? "px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none"
-              : "bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]",
+            "bg-white/90 dark:bg-black/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/[0.06] px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]",
           )}
         >
             <div
               className={cn(
                 "flex items-center justify-between max-w-lg mx-auto relative",
-                isLiquid
-                  ? "lg-dock h-[68px] rounded-[28px] px-1.5 pointer-events-auto"
-                  : "h-[72px] px-4",
+                "h-[72px] px-4",
               )}
             >
               <NavLink
@@ -822,11 +820,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -866,11 +860,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -896,11 +886,9 @@ export default function App() {
                       className={({ isActive }) =>
                         cn(
                           "flex items-center justify-center w-[60px] h-[60px] transition-all border-0",
-                          isLiquid
-                            ? "cta-shimmer rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 text-white shadow-xl shadow-emerald-500/35"
-                            : isActive
-                              ? "rounded-[1.5rem] shadow-2xl bg-emerald-600 text-white shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
-                              : "rounded-[1.5rem] shadow-2xl bg-emerald-500 text-white shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
+                          isActive
+                            ? "rounded-[1.5rem] shadow-2xl bg-emerald-600 text-white shadow-emerald-500/40 dark:shadow-[0_0_25px_rgba(16,185,129,0.5)]"
+                            : "rounded-[1.5rem] shadow-2xl bg-emerald-500 text-white shadow-emerald-500/30 dark:shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400",
                         )
                       }
                     >
@@ -947,11 +935,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -988,11 +972,7 @@ export default function App() {
                     {isActive && (
                       <Motion.div
                         layoutId="nav-pill"
-                        className={
-                          isLiquid
-                            ? "pointer-events-none absolute inset-x-0 inset-y-1.5 rounded-[22px] border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20"
-                            : "absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
-                        }
+                        className="absolute -bottom-1 w-8 h-1 bg-emerald-500 rounded-t-full"
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -1030,5 +1010,17 @@ export default function App() {
       <UIRolloutIntroModal blocked={showMigrationModal || Boolean(migrationResult)} />
       <AppUpdatePrompt />
     </div>
+  );
+
+  if (!isLiquid) return shell;
+
+  // Liquid mode: the whole app shell is the glass "scene" (refracted behind the
+  // bar by the svg-content engine); the dock lives in the Chrome slot.
+  // fullscreen={false}: the shell already owns the 100dvh layout.
+  return (
+    <LiquidGlassStage>
+      {shell}
+      <GlassStage.Chrome>{showBottomNav && <LiquidTabBar />}</GlassStage.Chrome>
+    </LiquidGlassStage>
   );
 }

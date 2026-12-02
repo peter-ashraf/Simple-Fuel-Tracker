@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@imgly/background-removal": "1.7.0",
+    "@pavlonekrasov/liquid-glass-web": "1.0.1",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.106.2",
     "@tailwindcss/vite": "^4.2.1",
@@ -28,6 +29,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "lucide-react": "^0.577.0",
+    "motion": "12.43.0",
     "onnxruntime-web": "1.21.0",
     "react": "^19.2.0",
     "react-chartjs-2": "^5.3.1",
