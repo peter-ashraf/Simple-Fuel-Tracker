@@ -18,12 +18,12 @@ import {
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Card, Input, Label, LiquidToolsHeader, PageWrapper, cn } from './ui';
+import { Card, Input, Label, LiquidMenu, LiquidToolsHeader, PageWrapper, cn } from './ui';
 import { useFuel } from '../hooks/useFuelContext';
 import { compareTyreSizes, validateTyreDimensions, commonTyreSizes, formatTyreSize } from '../utils/tyreCalculator';
 import TyreComparisonHistory from './TyreComparisonHistory';
 import { useTranslation } from 'react-i18next';
-import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
 import { useUIStyle } from '../hooks/useUIStyle';
 import { getChromePortalTarget } from '../hooks/useLiquidStage';
 
@@ -163,32 +163,49 @@ export default function TyreCalculator() {
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
              <h2 className="text-lg font-bold text-emerald-500">{t('tires')}</h2>
-             <div className="relative">
-                <button type="button" onClick={() => setSizesOpen(!sizesOpen)} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1">
-                   {t('common_sizes')} <CaretDown weight="duotone" size={14} className={cn("transition-transform", sizesOpen && "rotate-180")} />
-                </button>
-                <AnimatePresence>
-                   {sizesOpen && (
-                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn(isLiquid ? "absolute top-full mt-2 w-40 z-20" : "absolute top-full mt-2 w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20", isRtl ? "left-0" : "right-0")}>
-                        {isLiquid ? (
-                          <GlassSurface radius={18} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
-                            <div className="max-h-48 overflow-y-auto no-scrollbar">
-                               {commonTyreSizes.map((s, i) => (
-                                 <button type="button" key={i} onClick={() => { setNewTyre(s); setSizesOpen(false); }} className="w-full text-start px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15 rounded-xl transition-colors">{s.label}</button>
-                               ))}
-                            </div>
-                          </GlassSurface>
-                        ) : (
+             {isLiquid ? (
+               <LiquidMenu
+                 open={sizesOpen}
+                 onOpenChange={setSizesOpen}
+                 align="end"
+                 widthClass="w-44"
+                 maxHeightClass="max-h-56"
+                 ariaLabel={t('common_sizes')}
+                 items={commonTyreSizes.map((s, i) => ({
+                   id: i,
+                   label: s.label,
+                   selected: formatTyreSize(newTyre) === s.label,
+                   showCheck: formatTyreSize(newTyre) === s.label,
+                   onSelect: () => setNewTyre(s),
+                 }))}
+                 renderTrigger={({ open: menuOpen, triggerProps }) => (
+                   <button
+                     type="button"
+                     {...triggerProps}
+                     className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1"
+                   >
+                     {t('common_sizes')} <CaretDown weight="duotone" size={14} className={cn("transition-transform", menuOpen && "rotate-180")} />
+                   </button>
+                 )}
+               />
+             ) : (
+               <div className="relative">
+                  <button type="button" onClick={() => setSizesOpen(!sizesOpen)} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold flex items-center gap-1">
+                     {t('common_sizes')} <CaretDown weight="duotone" size={14} className={cn("transition-transform", sizesOpen && "rotate-180")} />
+                  </button>
+                  <AnimatePresence>
+                     {sizesOpen && (
+                       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn("absolute top-full mt-2 w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20", isRtl ? "left-0" : "right-0")}>
                           <div className="p-1 max-h-48 overflow-y-auto no-scrollbar">
                              {commonTyreSizes.map((s, i) => (
                                <button type="button" key={i} onClick={() => { setNewTyre(s); setSizesOpen(false); }} className="w-full text-start px-3 py-2 text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/5 rounded-lg">{s.label}</button>
                              ))}
                           </div>
-                        )}
-                     </motion.div>
-                   )}
-                </AnimatePresence>
-             </div>
+                       </motion.div>
+                     )}
+                  </AnimatePresence>
+               </div>
+             )}
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div><Label className="text-[10px] uppercase opacity-60 text-center block mb-2">{t('width')}</Label><Input type="number" value={newTyre.width} onChange={e => setNewTyre({...newTyre, width: parseInt(e.target.value) || 0})} className="text-center font-black text-lg" /></div>

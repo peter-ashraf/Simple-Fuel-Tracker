@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { Card, Input, Label, LiquidSlider, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
+import { Card, Input, Label, LiquidMenu, LiquidSlider, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
 import { useFuel } from "../../hooks/useFuelContext";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import {
@@ -27,7 +27,7 @@ import {
 } from "../../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
 import { useUIStyle } from "../../hooks/useUIStyle";
 import { getChromePortalTarget } from "../../hooks/useLiquidStage";
 
@@ -331,55 +331,64 @@ export default function TripCostEstimator() {
                 placeholder="100"
                 className="flex-1"
               />
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsUnitDropdownOpen(!isUnitDropdownOpen)}
-                  className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
-                >
-                  {distanceUnit}{" "}
-                  <CaretDown weight="duotone"
-                    className={cn(
-                      "w-3 h-3 transition-transform",
-                      isUnitDropdownOpen && "rotate-180",
-                    )}
-                  />
-                </button>
-                <AnimatePresence>
-                  {isUnitDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      className={cn(
-                        isLiquid
-                          ? "absolute top-full mt-2 w-24 z-20"
-                          : "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
-                        isRtl ? "left-0" : "right-0",
-                      )}
+              {isLiquid ? (
+                <LiquidMenu
+                  open={isUnitDropdownOpen}
+                  onOpenChange={setIsUnitDropdownOpen}
+                  align="end"
+                  widthClass="w-28"
+                  ariaLabel="Distance unit"
+                  items={["km", "miles"].map((unit) => ({
+                    id: unit,
+                    label: unit.toUpperCase(),
+                    selected: distanceUnit === unit,
+                    showCheck: false,
+                    alignCenter: true,
+                    onSelect: () => setDistanceUnit(unit),
+                  }))}
+                  renderTrigger={({ open: menuOpen, triggerProps }) => (
+                    <button
+                      type="button"
+                      {...triggerProps}
+                      className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
                     >
-                      {isLiquid ? (
-                        <GlassSurface radius={16} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
-                          {["km", "miles"].map((unit) => (
-                            <button
-                              key={unit}
-                              type="button"
-                              onClick={() => {
-                                setDistanceUnit(unit);
-                                setIsUnitDropdownOpen(false);
-                              }}
-                              className={cn(
-                                "w-full text-center px-3 py-2 text-xs font-bold rounded-xl transition-colors",
-                                distanceUnit === unit
-                                  ? "bg-emerald-500 text-white"
-                                  : "hover:bg-black/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100",
-                              )}
-                            >
-                              {unit.toUpperCase()}
-                            </button>
-                          ))}
-                        </GlassSurface>
-                      ) : (
+                      {distanceUnit}{" "}
+                      <CaretDown
+                        weight="duotone"
+                        className={cn(
+                          "w-3 h-3 transition-transform",
+                          menuOpen && "rotate-180",
+                        )}
+                      />
+                    </button>
+                  )}
+                />
+              ) : (
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsUnitDropdownOpen(!isUnitDropdownOpen)}
+                    className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
+                  >
+                    {distanceUnit}{" "}
+                    <CaretDown weight="duotone"
+                      className={cn(
+                        "w-3 h-3 transition-transform",
+                        isUnitDropdownOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {isUnitDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className={cn(
+                          "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
+                          isRtl ? "left-0" : "right-0",
+                        )}
+                      >
                         <div className="p-1">
                           {["km", "miles"].map((unit) => (
                             <button
@@ -399,11 +408,11 @@ export default function TripCostEstimator() {
                             </button>
                           ))}
                         </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
             </div>
             {isLiquid && (
               <LiquidSlider
@@ -420,51 +429,89 @@ export default function TripCostEstimator() {
 
           <div className="space-y-2">
             <Label>Sample Size</Label>
-            <div className="relative" ref={sampleSizeDropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsSampleSizeDropdownOpen(!isSampleSizeDropdownOpen)}
-                className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
-              >
-                <span>{sampleSize === 'total' ? 'All Entries' : `Last ${sampleSize} Entries`}</span>
-                <CaretDown weight="duotone"
-                  className={cn(
-                    "w-3 h-3 transition-transform",
-                    isSampleSizeDropdownOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              <AnimatePresence>
-                {isSampleSizeDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20"
+            {isLiquid ? (
+              <LiquidMenu
+                open={isSampleSizeDropdownOpen}
+                onOpenChange={setIsSampleSizeDropdownOpen}
+                align="start"
+                matchTriggerWidth
+                className="w-full"
+                ariaLabel="Sample Size"
+                items={[5, 10, "total"].map((size) => ({
+                  id: String(size),
+                  label: size === "total" ? "All Entries" : `Last ${size} Entries`,
+                  selected: sampleSize === size,
+                  showCheck: sampleSize === size,
+                  onSelect: () => setSampleSize(size),
+                }))}
+                renderTrigger={({ open: menuOpen, triggerProps }) => (
+                  <button
+                    type="button"
+                    {...triggerProps}
+                    className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
                   >
-                    <div className="p-1">
-                      {[5, 10, 'total'].map((size) => (
-                        <button
-                          key={size}
-                          onClick={() => {
-                            setSampleSize(size);
-                            setIsSampleSizeDropdownOpen(false);
-                          }}
-                          className={cn(
-                            "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
-                            sampleSize === size
-                              ? "bg-emerald-500 text-white"
-                              : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
-                          )}
-                        >
-                          {size === 'total' ? 'All Entries' : `Last ${size} Entries`}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
+                    <span>
+                      {sampleSize === "total"
+                        ? "All Entries"
+                        : `Last ${sampleSize} Entries`}
+                    </span>
+                    <CaretDown
+                      weight="duotone"
+                      className={cn(
+                        "w-3 h-3 transition-transform",
+                        menuOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
                 )}
-              </AnimatePresence>
-            </div>
+              />
+            ) : (
+              <div className="relative" ref={sampleSizeDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsSampleSizeDropdownOpen(!isSampleSizeDropdownOpen)}
+                  className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
+                >
+                  <span>{sampleSize === 'total' ? 'All Entries' : `Last ${sampleSize} Entries`}</span>
+                  <CaretDown weight="duotone"
+                    className={cn(
+                      "w-3 h-3 transition-transform",
+                      isSampleSizeDropdownOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+                <AnimatePresence>
+                  {isSampleSizeDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="absolute top-full mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20"
+                    >
+                      <div className="p-1">
+                        {[5, 10, 'total'].map((size) => (
+                          <button
+                            key={size}
+                            onClick={() => {
+                              setSampleSize(size);
+                              setIsSampleSizeDropdownOpen(false);
+                            }}
+                            className={cn(
+                              "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
+                              sampleSize === size
+                                ? "bg-emerald-500 text-white"
+                                : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
+                            )}
+                          >
+                            {size === 'total' ? 'All Entries' : `Last ${size} Entries`}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between">

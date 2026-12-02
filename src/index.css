@@ -568,12 +568,22 @@ input.hud-range::-webkit-slider-thumb {
 }
 
 /* Liquid mode: GlassTabBar (liquid-glass-web) accent + sizing. Scoped to the dock. */
+.lg-glass-tabbar,
+.lg-glass-tabbar .lgw-tabbar-wrap {
+  overflow: visible;
+}
 .lg-glass-tabbar .lgw-tabbar-wrap,
 .lg-glass-tabbar .lgw-tabbar {
   width: 100%;
 }
 .lg-glass-tabbar .lgw-tabbar {
   padding: 4px;
+}
+.lg-glass-tabbar .lgw-tabbar__thumb--refracting-loupe {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+.dark .lg-glass-tabbar .lgw-tabbar__thumb--refracting-loupe {
+  background-color: rgba(16, 185, 129, 0.22);
 }
 .lg-glass-tabbar .lgw-tabbar-wrap .lgw-tab {
   min-height: 56px;

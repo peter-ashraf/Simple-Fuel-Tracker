@@ -93,6 +93,7 @@ Label.displayName = "Label"
 
 export { Modal, ConfirmModal } from './Modal';
 export { LiquidSheet } from './LiquidSheet';
+export { LiquidMenu } from './LiquidMenu';
 export { LiquidSwitch } from './LiquidSwitch';
 export { LiquidSlider } from './LiquidSlider';
 export { LiquidSegmentedControl } from './LiquidSegmentedControl';

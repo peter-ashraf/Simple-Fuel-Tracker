@@ -1,10 +1,10 @@
 import { createElement, useState } from "react";
-import { Card, LiquidSwitch } from "./ui";
+import { Card, LiquidMenu, LiquidSwitch } from "./ui";
 import { Sparkle, CheckCircle, WarningCircle, ArrowClockwise, ChartLine, Gauge, CurrencyDollar, Drop, Wrench, CaretDown, Check } from "@phosphor-icons/react";
 import { aiService } from "../services/aiService";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
-import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 export default function AISettings() {
@@ -321,55 +321,64 @@ export default function AISettings() {
           <div className="flex items-center gap-3">
             <p className="text-sm text-slate-700 dark:text-slate-300">History Duration</p>
           </div>
-          <div className="relative" ref={historyDropdownRef}>
-            <button
-              onClick={() => setIsHistoryDropdownOpen(!isHistoryDropdownOpen)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.08] rounded-xl transition-colors border-0"
-            >
-              <span>{historyOptions.find(o => o.value === conversationHistoryDays)?.label || '7 days'}</span>
-              <Motion.div
-                animate={{ rotate: isHistoryDropdownOpen ? 180 : 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <CaretDown weight="duotone" className="w-4 h-4 text-slate-400" />
-              </Motion.div>
-            </button>
-
-            <AnimatePresence>
-              {isHistoryDropdownOpen && (
-                <Motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    y: -10,
-                    scale: 0.95,
-                    transition: { duration: 0.15 },
-                  }}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className={isLiquid
-                    ? "absolute right-0 top-10 w-36 z-50 origin-top-right"
-                    : "absolute right-0 top-10 w-32 bg-white/95 dark:bg-black/90 backdrop-blur-2xl border border-slate-200/50 dark:border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right"}
+          {isLiquid ? (
+            <LiquidMenu
+              open={isHistoryDropdownOpen}
+              onOpenChange={setIsHistoryDropdownOpen}
+              align="end"
+              widthClass="w-36"
+              ariaLabel="History Duration"
+              items={historyOptions.map((option) => ({
+                id: option.value,
+                label: option.label,
+                selected: conversationHistoryDays === option.value,
+                showCheck: conversationHistoryDays === option.value,
+                onSelect: () => setConversationHistoryDays(option.value),
+              }))}
+              renderTrigger={({ open: menuOpen, triggerProps }) => (
+                <GlassButton
+                  size="sm"
+                  type="button"
+                  {...triggerProps}
+                  className="!px-3 text-xs font-bold"
                 >
-                  {isLiquid ? (
-                    <GlassSurface radius={18} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
-                      {historyOptions.map((option) => (
-                        <button
-                          key={option.value}
-                          onClick={() => {
-                            setConversationHistoryDays(option.value);
-                            setIsHistoryDropdownOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2 text-sm font-semibold rounded-xl transition-colors ${conversationHistoryDays === option.value ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`}
-                        >
-                          <span>{option.label}</span>
-                          {conversationHistoryDays === option.value && (
-                            <Check className="w-4 h-4" />
-                          )}
-                        </button>
-                      ))}
-                    </GlassSurface>
-                  ) : (
+                  <span>{historyOptions.find(o => o.value === conversationHistoryDays)?.label || '7 days'}</span>
+                  <CaretDown
+                    weight="bold"
+                    className={`w-3.5 h-3.5 shrink-0 opacity-65 transition-transform ${menuOpen ? "rotate-180" : ""}`}
+                  />
+                </GlassButton>
+              )}
+            />
+          ) : (
+            <div className="relative" ref={historyDropdownRef}>
+              <button
+                onClick={() => setIsHistoryDropdownOpen(!isHistoryDropdownOpen)}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.08] rounded-xl transition-colors border-0"
+              >
+                <span>{historyOptions.find(o => o.value === conversationHistoryDays)?.label || '7 days'}</span>
+                <Motion.div
+                  animate={{ rotate: isHistoryDropdownOpen ? 180 : 0 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  <CaretDown weight="duotone" className="w-4 h-4 text-slate-400" />
+                </Motion.div>
+              </button>
+
+              <AnimatePresence>
+                {isHistoryDropdownOpen && (
+                  <Motion.div
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{
+                      opacity: 0,
+                      y: -10,
+                      scale: 0.95,
+                      transition: { duration: 0.15 },
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                    className="absolute right-0 top-10 w-32 bg-white/95 dark:bg-black/90 backdrop-blur-2xl border border-slate-200/50 dark:border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right"
+                  >
                     <div className="p-1">
                       {historyOptions.map((option) => (
                         <button
@@ -387,11 +396,11 @@ export default function AISettings() {
                         </button>
                       ))}
                     </div>
-                  )}
-                </Motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  </Motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
       </Card>
     </section>

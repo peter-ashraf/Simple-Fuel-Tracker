@@ -138,21 +138,21 @@ export default function LiquidTabBar() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none"
+      className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none overflow-visible"
     >
-      <div className="max-w-lg mx-auto h-[68px] flex items-center">
+      <div className="max-w-lg mx-auto h-[68px] flex items-center overflow-visible">
         <GlassContainer
           id="nav"
           mergeRadius={22}
-          className="w-full justify-between pointer-events-auto"
+          className="w-full justify-between pointer-events-auto overflow-visible"
         >
-          <div className="lg-glass-tabbar flex-1 min-w-0 flex">
+          <div className="lg-glass-tabbar flex-1 min-w-0 flex overflow-visible">
             <GlassTabBar
               items={items}
               value={resolveActiveTab(pathname)}
               onChange={(id) => navigate(id)}
               size="compact"
-              activePill="tint"
+              activePill="refracting-loupe"
               aria-label={t("main_navigation")}
               className="w-full"
             />
