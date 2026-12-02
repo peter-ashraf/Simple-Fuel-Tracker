@@ -1,18 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 import {
+  DEFAULT_GLASS_INTENSITY,
+  GLASS_INTENSITY_STORAGE_KEY,
   UI_INTRO_SEEN_KEY,
   UI_NEXT_NUDGE_KEY,
   UI_STYLE_STORAGE_KEY,
   UI_TRIED_NEW_KEY,
   WEEKLY_NUDGE_INTERVAL_MS,
   computeRolloutFlags,
+  normalizeGlassIntensity,
 } from "../utils/uiRollout";
 
 const UIStyleContext = createContext(null);
 
 export function UIStyleProvider({ children }) {
   const [uiStyle, setUiStyleRaw] = useLocalStorage(UI_STYLE_STORAGE_KEY, "classic");
+  const [glassIntensityRaw, setGlassIntensityRaw] = useLocalStorage(
+    GLASS_INTENSITY_STORAGE_KEY,
+    DEFAULT_GLASS_INTENSITY,
+  );
+  const glassIntensity = normalizeGlassIntensity(glassIntensityRaw);
   const [introSeen, setIntroSeen] = useLocalStorage(UI_INTRO_SEEN_KEY, false);
   const [hasTriedNewUI, setHasTriedNewUI] = useLocalStorage(UI_TRIED_NEW_KEY, false);
   const [nextNudgeAt, setNextNudgeAt] = useLocalStorage(UI_NEXT_NUDGE_KEY, 0);
@@ -33,10 +41,15 @@ export function UIStyleProvider({ children }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Keep html[data-ui-style] and theme-color synced with the active UI style
+  // Keep html[data-ui-style], html[data-glass-intensity], and theme-color synced
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.uiStyle = isLiquid ? "liquid" : "classic";
+    if (isLiquid) {
+      root.dataset.glassIntensity = glassIntensity;
+    } else {
+      delete root.dataset.glassIntensity;
+    }
 
     const isDark = root.classList.contains("dark");
     const bgColor = isLiquid
@@ -52,7 +65,7 @@ export function UIStyleProvider({ children }) {
       metaThemeColor.setAttribute("content", bgColor);
     }
     root.style.backgroundColor = bgColor;
-  }, [isLiquid]);
+  }, [isLiquid, glassIntensity]);
 
   // Continuous wall-clock conic angle for Aurora AI borders so animations never restart on click
   useEffect(() => {
@@ -81,6 +94,13 @@ export function UIStyleProvider({ children }) {
       }
     },
     [setHasTriedNewUI, setIntroSeen, setUiStyleRaw],
+  );
+
+  const setGlassIntensity = useCallback(
+    (nextIntensity) => {
+      setGlassIntensityRaw(normalizeGlassIntensity(nextIntensity));
+    },
+    [setGlassIntensityRaw],
   );
 
   const dismissIntroKeepClassic = useCallback(() => {
@@ -127,12 +147,14 @@ export function UIStyleProvider({ children }) {
       value={{
         uiStyle,
         isLiquid,
+        glassIntensity,
         introSeen,
         hasTriedNewUI,
         nextNudgeAt,
         shouldShowIntroModal,
         shouldShowWeeklyBanner,
         setUIStyle,
+        setGlassIntensity,
         dismissIntroKeepClassic,
         acceptIntroTryLiquid,
         snoozeWeeklyBanner,
@@ -153,12 +175,14 @@ export function useUIStyle() {
     return {
       uiStyle: "classic",
       isLiquid: false,
+      glassIntensity: DEFAULT_GLASS_INTENSITY,
       introSeen: true,
       hasTriedNewUI: false,
       nextNudgeAt: 0,
       shouldShowIntroModal: false,
       shouldShowWeeklyBanner: false,
       setUIStyle: () => {},
+      setGlassIntensity: () => {},
       dismissIntroKeepClassic: () => {},
       acceptIntroTryLiquid: () => {},
       snoozeWeeklyBanner: () => {},

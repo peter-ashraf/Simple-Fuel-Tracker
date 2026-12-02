@@ -8,9 +8,12 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { useFuel } from "../hooks/useFuelContext";
 import { useUIStyle } from "../hooks/useUIStyle";
+import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import { PageWrapper, ConfirmModal, cn } from "./ui";
 import HistoryCard from "./HistoryCard";
 import { useTranslation } from "react-i18next";
@@ -235,100 +238,214 @@ export default function History() {
         variant="danger"
       />
 
-      <AnimatePresence>
-        {pendingDeleteToast && (
-          <MotionDiv
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-24 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[500px] -translate-x-1/2 overflow-hidden rounded-3xl border border-white/10 bg-slate-950 text-white shadow-2xl dark:bg-slate-800"
-          >
-            <div className="flex items-center gap-3 p-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-red-500/20 text-red-300">
-                <Trash weight="duotone" className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold">
-                  {t("entry_removed", { label: pendingDeleteToast.label })}
-                </p>
-                <p className="text-[10px] font-semibold text-slate-400">
-                  {t("deleting_in_seconds", { seconds: pendingDeleteToast.remaining })}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleUndoDelete}
-                className="flex h-10 items-center gap-1.5 rounded-2xl bg-emerald-500 px-3 text-xs font-bold text-white transition hover:bg-emerald-400"
-              >
-                <ArrowCounterClockwise weight="duotone" className="h-4 w-4" />
-                {t("undo")}
-              </button>
-              <button
-                type="button"
-                onClick={finalizePendingDelete}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white"
-                aria-label={t("close_delete_notification")}
-              >
-                <X weight="bold" className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="h-1 bg-white/10">
+      {isLiquid
+        ? createPortal(
+            <AnimatePresence>
+              {pendingDeleteToast && (
+                <MotionDiv
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 50 }}
+                  className="fixed bottom-24 left-1/2 z-[120] w-[calc(100%-1.5rem)] max-w-[500px] -translate-x-1/2 pointer-events-auto"
+                >
+                  <GlassSurface radius={24} applyScrim interactive={false} className="overflow-hidden shadow-2xl">
+                    <div className="flex items-center gap-3 p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-red-500/20 text-red-500 dark:text-red-300">
+                        <Trash weight="duotone" className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                          {t("entry_removed", { label: pendingDeleteToast.label })}
+                        </p>
+                        <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                          {t("deleting_in_seconds", { seconds: pendingDeleteToast.remaining })}
+                        </p>
+                      </div>
+                      <GlassButton
+                        size="sm"
+                        type="button"
+                        onClick={handleUndoDelete}
+                        optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                        className="!min-h-[38px] !px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+                      >
+                        <ArrowCounterClockwise weight="duotone" className="h-4 w-4" />
+                        <span>{t("undo")}</span>
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        type="button"
+                        onClick={finalizePendingDelete}
+                        aria-label={t("close_delete_notification")}
+                        className="!min-w-[38px] !min-h-[38px] !px-2"
+                      >
+                        <X weight="bold" className="h-4 w-4" />
+                      </GlassButton>
+                    </div>
+                    <div className="h-1 bg-black/10 dark:bg-white/10">
+                      <MotionDiv
+                        className="h-full bg-red-400"
+                        initial={{ width: "100%" }}
+                        animate={{ width: "0%" }}
+                        transition={{ duration: DELETE_UNDO_SECONDS, ease: "linear" }}
+                      />
+                    </div>
+                  </GlassSurface>
+                </MotionDiv>
+              )}
+            </AnimatePresence>,
+            getChromePortalTarget(),
+          )
+        : (
+          <AnimatePresence>
+            {pendingDeleteToast && (
               <MotionDiv
-                className="h-full bg-red-400"
-                initial={{ width: "100%" }}
-                animate={{ width: "0%" }}
-                transition={{ duration: DELETE_UNDO_SECONDS, ease: "linear" }}
-              />
-            </div>
-          </MotionDiv>
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 50 }}
+                className="fixed bottom-24 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[500px] -translate-x-1/2 overflow-hidden rounded-3xl border border-white/10 bg-slate-950 text-white shadow-2xl dark:bg-slate-800"
+              >
+                <div className="flex items-center gap-3 p-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-red-500/20 text-red-300">
+                    <Trash weight="duotone" className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold">
+                      {t("entry_removed", { label: pendingDeleteToast.label })}
+                    </p>
+                    <p className="text-[10px] font-semibold text-slate-400">
+                      {t("deleting_in_seconds", { seconds: pendingDeleteToast.remaining })}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleUndoDelete}
+                    className="flex h-10 items-center gap-1.5 rounded-2xl bg-emerald-500 px-3 text-xs font-bold text-white transition hover:bg-emerald-400"
+                  >
+                    <ArrowCounterClockwise weight="duotone" className="h-4 w-4" />
+                    {t("undo")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={finalizePendingDelete}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white"
+                    aria-label={t("close_delete_notification")}
+                  >
+                    <X weight="bold" className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="h-1 bg-white/10">
+                  <MotionDiv
+                    className="h-full bg-red-400"
+                    initial={{ width: "100%" }}
+                    animate={{ width: "0%" }}
+                    transition={{ duration: DELETE_UNDO_SECONDS, ease: "linear" }}
+                  />
+                </div>
+              </MotionDiv>
+            )}
+          </AnimatePresence>
         )}
-      </AnimatePresence>
 
-      <AnimatePresence>
-        {selectedIds.size > 0 && (
-          <MotionDiv
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[95%] sm:max-w-[500px] bg-slate-900 dark:bg-slate-800 text-white rounded-3xl shadow-2xl p-3 flex items-center justify-between z-50 border border-white/10"
-          >
-            <div className="flex items-center gap-2 ms-2">
-              <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm">
-                {selectedIds.size}
-              </div>
-              <span className="font-bold text-xs">{t("selected")}</span>
-            </div>
+      {isLiquid
+        ? createPortal(
+            <AnimatePresence>
+              {selectedIds.size > 0 && (
+                <MotionDiv
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 50 }}
+                  className="fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[500px] z-[120] pointer-events-auto"
+                >
+                  <GlassSurface radius={24} applyScrim interactive={false} className="p-2.5 flex items-center justify-between shadow-2xl">
+                    <div className="flex items-center gap-2 ms-2">
+                      <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm">
+                        {selectedIds.size}
+                      </div>
+                      <span className="font-bold text-xs text-slate-900 dark:text-white">{t("selected")}</span>
+                    </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={selectAll}
-                className="h-10 px-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-2xl transition-all flex items-center gap-2 border border-white/5"
+                    <div className="flex items-center gap-1.5">
+                      <GlassButton size="sm" type="button" onClick={selectAll} className="!min-h-[38px] !px-3 text-xs font-bold">
+                        {selectedIds.size === activeVehicleFillUps.length ? (
+                          <Square weight="duotone" className="w-4 h-4" />
+                        ) : (
+                          <CheckSquare weight="duotone" className="w-4 h-4" />
+                        )}
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        type="button"
+                        onClick={() => setShowBulkDeleteModal(true)}
+                        optics={{ tintColor: "#ef4444", bodyOpacity: 0.34 }}
+                        className="!min-h-[38px] !px-3 text-red-600 dark:text-red-300"
+                      >
+                        <Trash weight="duotone" className="w-4 h-4" />
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        type="button"
+                        onClick={() => {
+                          setSelectedIds(new Set());
+                          setSelectionMode(false);
+                        }}
+                        className="!min-h-[38px] !px-3 text-xs font-bold"
+                      >
+                        {t("cancel")}
+                      </GlassButton>
+                    </div>
+                  </GlassSurface>
+                </MotionDiv>
+              )}
+            </AnimatePresence>,
+            getChromePortalTarget(),
+          )
+        : (
+          <AnimatePresence>
+            {selectedIds.size > 0 && (
+              <MotionDiv
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 50 }}
+                className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[95%] sm:max-w-[500px] bg-slate-900 dark:bg-slate-800 text-white rounded-3xl shadow-2xl p-3 flex items-center justify-between z-50 border border-white/10"
               >
-                {selectedIds.size === activeVehicleFillUps.length ? (
-                  <Square weight="duotone" className="w-4 h-4" />
-                ) : (
-                  <CheckSquare weight="duotone" className="w-4 h-4" />
-                )}
-              </button>
-              <button
-                onClick={() => setShowBulkDeleteModal(true)}
-                className="h-10 px-3 bg-red-500 hover:bg-red-600 text-white font-bold text-xs rounded-2xl transition-all flex items-center gap-2"
-              >
-                <Trash weight="duotone" className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => {
-                  setSelectedIds(new Set());
-                  setSelectionMode(false);
-                }}
-                className="h-10 px-3 text-xs font-bold text-slate-400 hover:text-white transition-colors"
-              >
-                {t("cancel")}
-              </button>
-            </div>
-          </MotionDiv>
+                <div className="flex items-center gap-2 ms-2">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm">
+                    {selectedIds.size}
+                  </div>
+                  <span className="font-bold text-xs">{t("selected")}</span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={selectAll}
+                    className="h-10 px-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-2xl transition-all flex items-center gap-2 border border-white/5"
+                  >
+                    {selectedIds.size === activeVehicleFillUps.length ? (
+                      <Square weight="duotone" className="w-4 h-4" />
+                    ) : (
+                      <CheckSquare weight="duotone" className="w-4 h-4" />
+                    )}
+                  </button>
+                  <button
+                    onClick={() => setShowBulkDeleteModal(true)}
+                    className="h-10 px-3 bg-red-500 hover:bg-red-600 text-white font-bold text-xs rounded-2xl transition-all flex items-center gap-2"
+                  >
+                    <Trash weight="duotone" className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedIds(new Set());
+                      setSelectionMode(false);
+                    }}
+                    className="h-10 px-3 text-xs font-bold text-slate-400 hover:text-white transition-colors"
+                  >
+                    {t("cancel")}
+                  </button>
+                </div>
+              </MotionDiv>
+            )}
+          </AnimatePresence>
         )}
-      </AnimatePresence>
     </PageWrapper>
   );
 }

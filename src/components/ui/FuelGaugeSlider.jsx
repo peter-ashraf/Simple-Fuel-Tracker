@@ -1,9 +1,12 @@
 import React from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
+import { useUIStyle } from '../../hooks/useUIStyle';
+import { LiquidSlider } from './LiquidSlider';
 import { cn } from './index';
 
 export function FuelGaugeSlider({ value, onChange, disabled = false }) {
+  const { isLiquid } = useUIStyle();
   // Value is 0 to 100
   // Arc calculation
   // A semi-circle is 180 degrees.
@@ -83,37 +86,51 @@ export function FuelGaugeSlider({ value, onChange, disabled = false }) {
 
       {/* Slider Input */}
       <div className="w-full px-6 relative mt-2">
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          disabled={disabled}
-          className="w-full h-3 appearance-none bg-slate-200 dark:bg-slate-800 rounded-full outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all cursor-pointer touch-none disabled:cursor-not-allowed"
-          style={{
-            background: `linear-gradient(to right, ${currentColor} ${value}%, var(--tw-colors-slate-200) ${value}%)`
-          }}
-        />
-        {/* Custom thumb styles using Tailwind are tricky for all browsers, so we use a simple input range, but the design mostly relies on the gauge above */}
-        <style dangerouslySetInnerHTML={{__html: `
-          input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #fff;
-            cursor: pointer;
-            border: 2px solid ${currentColor};
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            transition: border-color 0.2s;
-          }
-          .dark input[type=range]::-webkit-slider-thumb {
-             background: #1e293b;
-          }
-        `}} />
+        {isLiquid ? (
+          <LiquidSlider
+            value={value}
+            onValueChange={(next) => onChange(Math.round(next))}
+            min={0}
+            max={100}
+            step={5}
+            disabled={disabled}
+            ariaLabel="Fuel level"
+          />
+        ) : (
+          <>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={value}
+              onChange={(e) => onChange(Number(e.target.value))}
+              disabled={disabled}
+              className="w-full h-3 appearance-none bg-slate-200 dark:bg-slate-800 rounded-full outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all cursor-pointer touch-none disabled:cursor-not-allowed"
+              style={{
+                background: `linear-gradient(to right, ${currentColor} ${value}%, var(--tw-colors-slate-200) ${value}%)`
+              }}
+            />
+            {/* Custom thumb styles using Tailwind are tricky for all browsers, so we use a simple input range, but the design mostly relies on the gauge above */}
+            <style dangerouslySetInnerHTML={{__html: `
+              input[type=range]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: #fff;
+                cursor: pointer;
+                border: 2px solid ${currentColor};
+                box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                transition: border-color 0.2s;
+              }
+              .dark input[type=range]::-webkit-slider-thumb {
+                 background: #1e293b;
+              }
+            `}} />
+          </>
+        )}
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-4 text-center">
         Drag to set the final fuel level

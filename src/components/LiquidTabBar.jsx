@@ -1,9 +1,16 @@
-import { useMemo, useSyncExternalStore } from "react";
-import { NavLink, matchPath, useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { matchPath, useLocation, useNavigate } from "react-router-dom";
 import { ChartPieSlice, GearSix, House, ListBullets, Plus } from "@phosphor-icons/react";
-import { GlassStage, GlassTabBar } from "@pavlonekrasov/liquid-glass-web";
+import { GlassContainer, GlassOrb, GlassStage, GlassTabBar } from "@pavlonekrasov/liquid-glass-web";
 import "@pavlonekrasov/liquid-glass-web/styles.css";
 import { useTranslation } from "react-i18next";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { resolveGlassStageProps } from "../utils/uiRollout";
+import {
+  LiquidStageContext,
+  getChromePortalTarget,
+  useIsDark,
+} from "../hooks/useLiquidStage";
 
 const TAB_ROUTES = ["/", "/history", "/analytics", "/settings"];
 
@@ -34,36 +41,74 @@ const TAB_ICONS = {
   ),
 };
 
-// Follows the <html class="dark"> toggle set by ThemeProvider (covers system changes).
-const subscribeDark = (onChange) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-  return () => observer.disconnect();
-};
-const readDark = () => document.documentElement.classList.contains("dark");
-const useIsDark = () => useSyncExternalStore(subscribeDark, readDark, () => false);
-
 /**
  * Stage wrapper for Liquid mode. Material props are set explicitly on the stage:
  * without them GlassStage and GlassTabBar feed each other's resolved config
  * (syncStageConfig) and React hits "Maximum update depth exceeded".
+ * <GlassStage.Chrome> must be passed as a direct child of <LiquidGlassStage>.
  */
 export function LiquidGlassStage({ children }) {
   const isDark = useIsDark();
-  const optics = useMemo(
-    () => ({
-      tintColor: "#10b981",
-      foreground: isDark ? "light" : "dark",
-    }),
-    [isDark],
+  const { glassIntensity } = useUIStyle();
+  const { pathname } = useLocation();
+  const [tier, setTier] = useState(null);
+  const [layoutVersion, setLayoutVersion] = useState(0);
+  const [manualSceneTick, setManualSceneTick] = useState(0);
+  const layoutRafRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      if (layoutRafRef.current) cancelAnimationFrame(layoutRafRef.current);
+    },
+    [],
   );
+
+  const bumpLayoutVersion = useCallback(() => {
+    if (typeof requestAnimationFrame !== "function") {
+      setLayoutVersion((v) => v + 1);
+      return;
+    }
+    if (layoutRafRef.current) return;
+    layoutRafRef.current = requestAnimationFrame(() => {
+      layoutRafRef.current = 0;
+      setLayoutVersion((v) => v + 1);
+    });
+  }, []);
+
+  const bumpSceneKey = useCallback(() => {
+    setManualSceneTick((v) => v + 1);
+  }, []);
+
+  const stageProps = useMemo(
+    () => resolveGlassStageProps(glassIntensity, isDark),
+    [glassIntensity, isDark],
+  );
+
+  const sceneKey = `${pathname}:${glassIntensity}:${isDark ? "dark" : "light"}:${manualSceneTick}`;
+
+  const contextValue = useMemo(
+    () => ({
+      tier,
+      layoutVersion,
+      bumpLayoutVersion,
+      bumpSceneKey,
+      getChromePortalTarget,
+    }),
+    [tier, layoutVersion, bumpLayoutVersion, bumpSceneKey],
+  );
+
   return (
-    <GlassStage fullscreen={false} variant="regular" optics={optics}>
-      {children}
-    </GlassStage>
+    <LiquidStageContext.Provider value={contextValue}>
+      <GlassStage
+        fullscreen={false}
+        {...stageProps}
+        sceneKey={sceneKey}
+        layoutVersion={layoutVersion}
+        onTierChange={setTier}
+      >
+        {children}
+      </GlassStage>
+    </LiquidStageContext.Provider>
   );
 }
 
@@ -87,30 +132,41 @@ export default function LiquidTabBar() {
   const fabTarget = pathname.startsWith("/maintenance")
     ? "/maintenance/add"
     : "/add";
+  const fabLabel = pathname.startsWith("/maintenance")
+    ? t("add_maintenance")
+    : t("new_fillup");
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none"
+      className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 pointer-events-none overflow-visible"
     >
-      <div className="max-w-lg mx-auto h-[68px] flex items-center justify-between gap-2">
-        <div className="lg-glass-tabbar pointer-events-auto flex-1 min-w-0 flex">
-          <GlassTabBar
-            items={items}
-            value={resolveActiveTab(pathname)}
-            onChange={(id) => navigate(id)}
-            size="compact"
-            activePill="tint"
-            aria-label={t("main_navigation")}
-            className="w-full"
-          />
-        </div>
-        <NavLink
-          to={fabTarget}
-          aria-label="+"
-          className="cta-shimmer pointer-events-auto flex shrink-0 items-center justify-center w-[56px] h-[56px] rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 text-white shadow-xl shadow-emerald-500/35"
+      <div className="max-w-lg mx-auto h-[68px] flex items-center overflow-visible">
+        <GlassContainer
+          id="nav"
+          mergeRadius={22}
+          className="w-full justify-between pointer-events-auto overflow-visible"
         >
-          <Plus className="w-8 h-8" strokeWidth={2.5} />
-        </NavLink>
+          <div className="lg-glass-tabbar flex-1 min-w-0 flex overflow-visible">
+            <GlassTabBar
+              items={items}
+              value={resolveActiveTab(pathname)}
+              onChange={(id) => navigate(id)}
+              size="compact"
+              activePill="refracting-loupe"
+              aria-label={t("main_navigation")}
+              className="w-full"
+            />
+          </div>
+          <GlassOrb
+            size="md"
+            onClick={() => navigate(fabTarget)}
+            aria-label={fabLabel || "+"}
+            optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+            className="shrink-0 text-emerald-600 dark:text-emerald-300"
+          >
+            <Plus className="w-6 h-6" weight="bold" />
+          </GlassOrb>
+        </GlassContainer>
       </div>
     </div>
   );

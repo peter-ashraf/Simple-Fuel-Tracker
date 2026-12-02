@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { Card, Input, Label, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
+import { Card, Input, Label, LiquidMenu, LiquidSlider, LiquidToolsHeader, PageWrapper, cn, Modal } from "../ui";
 import { useFuel } from "../../hooks/useFuelContext";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import {
@@ -27,7 +27,9 @@ import {
 } from "../../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
 import { useUIStyle } from "../../hooks/useUIStyle";
+import { getChromePortalTarget } from "../../hooks/useLiquidStage";
 
 const getConfidenceColor = (confidence) => {
   switch (confidence) {
@@ -269,7 +271,39 @@ export default function TripCostEstimator() {
         document.body,
       )}
 
-      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-32")}>
+      {isLiquid && createPortal(
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-0 z-[45] px-4 pointer-events-none">
+          <div className="max-w-lg mx-auto pointer-events-auto">
+            <GlassSurface radius={26} applyScrim className="w-full p-2 shadow-xl">
+              <div className="grid grid-cols-2 gap-2">
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="w-full !px-4 text-sm font-bold"
+                >
+                  <CaretLeft weight="duotone" className={cn("h-4 w-4 shrink-0", isRtl && "rotate-180")} />
+                  <span>{t("back")}</span>
+                </GlassButton>
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => estimate && addTripEstimate(estimate)}
+                  disabled={!estimate}
+                  optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                  className={cn("w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300", !estimate && "opacity-45 pointer-events-none")}
+                >
+                  <Check weight="bold" className="h-4 w-4 shrink-0" />
+                  <span>{t("save")}</span>
+                </GlassButton>
+              </div>
+            </GlassSurface>
+          </div>
+        </div>,
+        getChromePortalTarget(),
+      )}
+
+      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-32" : "pb-32")}>
         <LiquidToolsHeader />
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -297,47 +331,179 @@ export default function TripCostEstimator() {
                 placeholder="100"
                 className="flex-1"
               />
-              <div className="relative" ref={dropdownRef}>
+              {isLiquid ? (
+                <LiquidMenu
+                  open={isUnitDropdownOpen}
+                  onOpenChange={setIsUnitDropdownOpen}
+                  align="end"
+                  widthClass="w-28"
+                  ariaLabel="Distance unit"
+                  items={["km", "miles"].map((unit) => ({
+                    id: unit,
+                    label: unit.toUpperCase(),
+                    selected: distanceUnit === unit,
+                    showCheck: false,
+                    alignCenter: true,
+                    onSelect: () => setDistanceUnit(unit),
+                  }))}
+                  renderTrigger={({ open: menuOpen, triggerProps }) => (
+                    <button
+                      type="button"
+                      {...triggerProps}
+                      className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
+                    >
+                      {distanceUnit}{" "}
+                      <CaretDown
+                        weight="duotone"
+                        className={cn(
+                          "w-3 h-3 transition-transform",
+                          menuOpen && "rotate-180",
+                        )}
+                      />
+                    </button>
+                  )}
+                />
+              ) : (
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsUnitDropdownOpen(!isUnitDropdownOpen)}
+                    className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
+                  >
+                    {distanceUnit}{" "}
+                    <CaretDown weight="duotone"
+                      className={cn(
+                        "w-3 h-3 transition-transform",
+                        isUnitDropdownOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {isUnitDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className={cn(
+                          "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
+                          isRtl ? "left-0" : "right-0",
+                        )}
+                      >
+                        <div className="p-1">
+                          {["km", "miles"].map((unit) => (
+                            <button
+                              key={unit}
+                              onClick={() => {
+                                setDistanceUnit(unit);
+                                setIsUnitDropdownOpen(false);
+                              }}
+                              className={cn(
+                                "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
+                                distanceUnit === unit
+                                  ? "bg-emerald-500 text-white"
+                                  : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
+                              )}
+                            >
+                              {unit.toUpperCase()}
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+            </div>
+            {isLiquid && (
+              <LiquidSlider
+                min={20}
+                max={800}
+                step={10}
+                value={Math.min(800, Math.max(20, Number(tripDistance) || 100))}
+                onValueChange={(next) => setTripDistance(String(Math.round(next)))}
+                ariaLabel={t("distance")}
+                className="mt-2"
+              />
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Sample Size</Label>
+            {isLiquid ? (
+              <LiquidMenu
+                open={isSampleSizeDropdownOpen}
+                onOpenChange={setIsSampleSizeDropdownOpen}
+                align="start"
+                matchTriggerWidth
+                className="w-full"
+                ariaLabel="Sample Size"
+                items={[5, 10, "total"].map((size) => ({
+                  id: String(size),
+                  label: size === "total" ? "All Entries" : `Last ${size} Entries`,
+                  selected: sampleSize === size,
+                  showCheck: sampleSize === size,
+                  onSelect: () => setSampleSize(size),
+                }))}
+                renderTrigger={({ open: menuOpen, triggerProps }) => (
+                  <button
+                    type="button"
+                    {...triggerProps}
+                    className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
+                  >
+                    <span>
+                      {sampleSize === "total"
+                        ? "All Entries"
+                        : `Last ${sampleSize} Entries`}
+                    </span>
+                    <CaretDown
+                      weight="duotone"
+                      className={cn(
+                        "w-3 h-3 transition-transform",
+                        menuOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+                )}
+              />
+            ) : (
+              <div className="relative" ref={sampleSizeDropdownRef}>
                 <button
                   type="button"
-                  onClick={() => setIsUnitDropdownOpen(!isUnitDropdownOpen)}
-                  className="px-4 h-full bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs uppercase flex items-center gap-1 min-w-[70px] justify-center"
+                  onClick={() => setIsSampleSizeDropdownOpen(!isSampleSizeDropdownOpen)}
+                  className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
                 >
-                  {distanceUnit}{" "}
+                  <span>{sampleSize === 'total' ? 'All Entries' : `Last ${sampleSize} Entries`}</span>
                   <CaretDown weight="duotone"
                     className={cn(
                       "w-3 h-3 transition-transform",
-                      isUnitDropdownOpen && "rotate-180",
+                      isSampleSizeDropdownOpen && "rotate-180",
                     )}
                   />
                 </button>
                 <AnimatePresence>
-                  {isUnitDropdownOpen && (
+                  {isSampleSizeDropdownOpen && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className={cn(
-                        "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
-                        isRtl ? "left-0" : "right-0",
-                      )}
+                      className="absolute top-full mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20"
                     >
                       <div className="p-1">
-                        {["km", "miles"].map((unit) => (
+                        {[5, 10, 'total'].map((size) => (
                           <button
-                            key={unit}
+                            key={size}
                             onClick={() => {
-                              setDistanceUnit(unit);
-                              setIsUnitDropdownOpen(false);
+                              setSampleSize(size);
+                              setIsSampleSizeDropdownOpen(false);
                             }}
                             className={cn(
                               "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
-                              distanceUnit === unit
+                              sampleSize === size
                                 ? "bg-emerald-500 text-white"
                                 : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
                             )}
                           >
-                            {unit.toUpperCase()}
+                            {size === 'total' ? 'All Entries' : `Last ${size} Entries`}
                           </button>
                         ))}
                       </div>
@@ -345,70 +511,7 @@ export default function TripCostEstimator() {
                   )}
                 </AnimatePresence>
               </div>
-            </div>
-            {isLiquid && (
-              <input
-                type="range"
-                min="20"
-                max="800"
-                step="10"
-                value={Math.min(800, Math.max(20, Number(tripDistance) || 100))}
-                onChange={(e) => setTripDistance(e.target.value)}
-                className="hud-range mt-2 w-full cursor-pointer bg-slate-300 dark:bg-white/15"
-                style={{
-                  background: `linear-gradient(to right, #10b981 0%, #06b6d4 ${Math.min(100, Math.max(0, ((Number(tripDistance) || 100) - 20) / 7.8))}%, rgba(148,163,184,0.28) ${Math.min(100, Math.max(0, ((Number(tripDistance) || 100) - 20) / 7.8))}%, rgba(148,163,184,0.28) 100%)`,
-                }}
-              />
             )}
-          </div>
-
-          <div className="space-y-2">
-            <Label>Sample Size</Label>
-            <div className="relative" ref={sampleSizeDropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsSampleSizeDropdownOpen(!isSampleSizeDropdownOpen)}
-                className="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-xs flex items-center justify-between"
-              >
-                <span>{sampleSize === 'total' ? 'All Entries' : `Last ${sampleSize} Entries`}</span>
-                <CaretDown weight="duotone"
-                  className={cn(
-                    "w-3 h-3 transition-transform",
-                    isSampleSizeDropdownOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              <AnimatePresence>
-                {isSampleSizeDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full mt-2 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20"
-                  >
-                    <div className="p-1">
-                      {[5, 10, 'total'].map((size) => (
-                        <button
-                          key={size}
-                          onClick={() => {
-                            setSampleSize(size);
-                            setIsSampleSizeDropdownOpen(false);
-                          }}
-                          className={cn(
-                            "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
-                            sampleSize === size
-                              ? "bg-emerald-500 text-white"
-                              : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
-                          )}
-                        >
-                          {size === 'total' ? 'All Entries' : `Last ${size} Entries`}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
           </div>
 
           <div className="flex items-center justify-between">
@@ -518,28 +621,6 @@ export default function TripCostEstimator() {
           <Card>
             <EstimateDetails data={estimate} t={t} cn={cn} />
           </Card>
-        )}
-
-        {isLiquid && (
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="lg-surface flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98]"
-            >
-              <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
-              <span>{t("back")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => estimate && addTripEstimate(estimate)}
-              disabled={!estimate}
-              className="cta-shimmer flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50"
-            >
-              <Check weight="bold" className="h-4 w-4" />
-              <span>{t("save")}</span>
-            </button>
-          </div>
         )}
 
         <section className="pt-2">

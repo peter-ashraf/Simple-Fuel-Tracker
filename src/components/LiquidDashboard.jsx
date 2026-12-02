@@ -9,6 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
 import { PageWrapper, Modal, cn } from "./ui";
 import AIInsightsModal from "./AIInsightsModal";
 import ProactiveAlerts from "./ProactiveAlerts";
@@ -286,18 +287,23 @@ export default function LiquidDashboard() {
           <img
             src={studio.imageSrc}
             alt={activeVehicle?.name || "Vehicle"}
+            data-lgw-backdrop=""
             style={photoTransform}
             className="relative z-10 mx-auto max-h-32 w-full select-none object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] transition-transform duration-200"
           />
 
-          <button
-            type="button"
-            onClick={() => setPhotoStudioOpen(true)}
-            className="lg-dock absolute bottom-2 end-2 z-20 flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 transition-transform active:scale-95 dark:text-white"
-          >
-            <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
-            <span>{t("photo_studio").split(" ")[0]}</span>
-          </button>
+          <div className="absolute bottom-2 end-2 z-20">
+            <GlassButton
+              size="sm"
+              variant="clear"
+              type="button"
+              onClick={() => setPhotoStudioOpen(true)}
+              className="!px-3 text-[11px] font-bold"
+            >
+              <Camera weight="duotone" className="h-3.5 w-3.5 text-emerald-500" />
+              <span>{t("photo_studio").split(" ")[0]}</span>
+            </GlassButton>
+          </div>
         </div>
 
         {/* [02] Cockpit HUD Telemetry Strip */}

@@ -19,6 +19,8 @@ import {
   getResultMessage,
 } from "../utils/syncResultHelpers.js";
 import ConflictReviewModal from "./ConflictReviewModal.jsx";
+import { useUIStyle } from "../hooks/useUIStyle";
+import { LiquidSheet } from "./ui";
 
 const ENTITY_LABELS = {
   vehicles: "vehicles",
@@ -70,6 +72,7 @@ export default function DataMigrationModal({
   setSyncStatus,
 }) {
   const { t } = useTranslation();
+  const { isLiquid } = useUIStyle();
   const safeSyncStatus = syncStatus ?? {};
 
   const {
@@ -204,75 +207,8 @@ export default function DataMigrationModal({
     }
   };
 
-  return (
+  const migrationInner = (
     <>
-      {/* Conflict Review Modal */}
-      <AnimatePresence>
-        {showConflictReview && conflictData && (
-          <ConflictReviewModal
-            conflicts={conflictData.conflicts}
-            nonConflicts={conflictData.nonConflicts}
-            onResolve={handleConflictResolve}
-            onCancel={handleConflictCancel}
-            userId={userId}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Main Data Migration Modal */}
-      <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[min(85vh,720px)]"
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                {result ? (
-                  result.success ? (
-                    <CheckCircle
-                      weight="duotone"
-                      className="text-emerald-500 dark:text-emerald-400 w-5 h-5"
-                    />
-                  ) : (
-                    <XCircle
-                      weight="duotone"
-                      className="text-red-500 dark:text-red-400 w-5 h-5"
-                    />
-                  )
-                ) : loading ? (
-                  <Spinner
-                    weight="duotone"
-                    className="text-emerald-500 dark:text-emerald-400 w-5 h-5 animate-spin"
-                  />
-                ) : (
-                  <CloudArrowUp
-                    weight="duotone"
-                    className="text-emerald-500 dark:text-emerald-400 w-5 h-5"
-                  />
-                )}
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                {result
-                  ? getResultTitle(result)
-                  : loading
-                    ? "Processing"
-                    : "Data Sync Setup"}
-              </h2>
-            </div>
-            {!disableClose && !loading && !isNonDismissible && (
-              <button
-                onClick={result ? onCloseResult : onCancel}
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex-shrink-0"
-              >
-                <X weight="duotone" className="text-slate-400 w-5 h-5" />
-              </button>
-            )}
-          </div>
-
           {/* Content - Scrollable */}
           <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto min-h-0">
             {/* Loading State */}
@@ -911,8 +847,94 @@ export default function DataMigrationModal({
               ) : null}
             </div>
           )}
-        </motion.div>
-      </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Conflict Review Modal */}
+      <AnimatePresence>
+        {showConflictReview && conflictData && (
+          <ConflictReviewModal
+            conflicts={conflictData.conflicts}
+            nonConflicts={conflictData.nonConflicts}
+            onResolve={handleConflictResolve}
+            onCancel={handleConflictCancel}
+            userId={userId}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Main Data Migration Modal */}
+      {isLiquid ? (
+        <LiquidSheet
+          isOpen={true}
+          onClose={result ? onCloseResult : onCancel}
+          title={result ? getResultTitle(result) : loading ? "Processing" : "Data Sync Setup"}
+          headerIcon={
+            <div className="w-9 h-9 bg-emerald-500/15 rounded-xl flex items-center justify-center flex-shrink-0">
+              {result ? (
+                result.success ? (
+                  <CheckCircle weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5" />
+                ) : (
+                  <XCircle weight="duotone" className="text-red-500 dark:text-red-400 w-5 h-5" />
+                )
+              ) : loading ? (
+                <Spinner weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5 animate-spin" />
+              ) : (
+                <CloudArrowUp weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5" />
+              )}
+            </div>
+          }
+          dismissible={!disableClose && !loading && !isNonDismissible}
+          closeOnBackdrop={!disableClose && !loading && !isNonDismissible}
+          showCloseButton={!disableClose && !loading && !isNonDismissible}
+          size="md"
+          bodyClassName="p-0"
+        >
+          <div className="flex flex-col">{migrationInner}</div>
+        </LiquidSheet>
+      ) : (
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[min(85vh,720px)]"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  {result ? (
+                    result.success ? (
+                      <CheckCircle weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5" />
+                    ) : (
+                      <XCircle weight="duotone" className="text-red-500 dark:text-red-400 w-5 h-5" />
+                    )
+                  ) : loading ? (
+                    <Spinner weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5 animate-spin" />
+                  ) : (
+                    <CloudArrowUp weight="duotone" className="text-emerald-500 dark:text-emerald-400 w-5 h-5" />
+                  )}
+                </div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  {result ? getResultTitle(result) : loading ? "Processing" : "Data Sync Setup"}
+                </h2>
+              </div>
+              {!disableClose && !loading && !isNonDismissible && (
+                <button
+                  onClick={result ? onCloseResult : onCancel}
+                  className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex-shrink-0"
+                >
+                  <X weight="duotone" className="text-slate-400 w-5 h-5" />
+                </button>
+              )}
+            </div>
+            {migrationInner}
+          </motion.div>
+        </div>
+      )}
     </>
   );
 }
