@@ -28,8 +28,9 @@ import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
+import { LGW_CHROME_PORTAL_ID, useIsDark } from "./hooks/useLiquidStage";
 import LiquidTabBar, { LiquidGlassStage } from "./components/LiquidTabBar";
-import { GlassStage } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassScrollEdge, GlassStage } from "@pavlonekrasov/liquid-glass-web";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
 
@@ -90,6 +91,7 @@ function Header({ alertLabel, alertUrgent }) {
   const { vehicles, selectedVehicleId, setSelectedVehicleId } = useFuel();
   const { t, i18n } = useTranslation();
   const { isLiquid } = useUIStyle();
+  const isDark = useIsDark();
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
@@ -120,125 +122,140 @@ function Header({ alertLabel, alertUrgent }) {
 
   if (isLiquid) {
     return (
-      <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-[calc(0.85rem+env(safe-area-inset-top))] pb-2 flex items-center justify-center pointer-events-none">
-        <div className="w-full max-w-lg flex items-center justify-between gap-2 pointer-events-auto">
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => !isSettings && setIsOpen(!isOpen)}
-              disabled={isSettings}
-              className={`lg-dock px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white transition-all ${isSettings ? "opacity-50 cursor-not-allowed" : "active:scale-95"}`}
-            >
-              <GasPump weight="duotone" className="w-4 h-4 text-emerald-500" />
-              <span className="truncate max-w-[100px]">
-                {activeVehicle ? activeVehicle.name : t("select_vehicle")}
-              </span>
-              {!isSettings && (
+      <>
+        <GlassScrollEdge
+          position="top"
+          height={84}
+          tintColor={isDark ? "#05090f" : "#f4f7f9"}
+          className="!z-30 pointer-events-none"
+        />
+        <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2 flex items-center justify-center pointer-events-none">
+          <div className="w-full max-w-lg flex items-center justify-between gap-1.5 pointer-events-auto">
+            <div className="relative shrink-0" ref={dropdownRef}>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={() => !isSettings && setIsOpen(!isOpen)}
+                disabled={isSettings}
+                className={`!px-3 text-xs font-extrabold ${isSettings ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                <GasPump weight="duotone" className="w-4 h-4 shrink-0 text-emerald-500" />
+                <span className="truncate max-w-[88px]">
+                  {activeVehicle ? activeVehicle.name : t("select_vehicle")}
+                </span>
+                {!isSettings && (
+                  <CaretDown
+                    weight="bold"
+                    className={`w-3.5 h-3.5 shrink-0 opacity-65 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  />
+                )}
+              </GlassButton>
+
+              <AnimatePresence>
+                {isOpen && !isSettings && (
+                  <Motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
+                    className={`lg-popover absolute top-12 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-[110] p-1`}
+                  >
+                    {vehicles.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVehicleId(v.id);
+                          setIsOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold rounded-xl transition-colors ${selectedVehicleId === v.id ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`}
+                      >
+                        <span className="truncate">{v.name}</span>
+                        {selectedVehicleId === v.id && <Check className="w-3.5 h-3.5" />}
+                      </button>
+                    ))}
+                  </Motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {alertLabel && (
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={() => navigate("/maintenance")}
+                optics={{
+                  tintColor: alertUrgent ? "#ef4444" : "#f59e0b",
+                  bodyOpacity: 0.24,
+                }}
+                className="!px-2.5 text-[10px] font-bold min-w-0 shrink"
+              >
+                <span
+                  className={`w-1.5 h-1.5 shrink-0 rounded-full ${alertUrgent ? "bg-red-500 animate-ping" : "bg-amber-500 animate-pulse"}`}
+                />
+                <span className="truncate max-w-[96px]">{alertLabel}</span>
+              </GlassButton>
+            )}
+
+            <div className="relative shrink-0" ref={featuresDropdownRef}>
+              <GlassButton
+                size="sm"
+                type="button"
+                onClick={() => setFeaturesOpen(!featuresOpen)}
+                className="!px-3 text-xs font-bold"
+              >
+                <Wrench weight="duotone" className="w-4 h-4 shrink-0 text-cyan-500" />
+                <span>{t("tools")}</span>
                 <CaretDown
                   weight="bold"
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  className={`w-3.5 h-3.5 shrink-0 opacity-65 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
                 />
-              )}
-            </button>
+              </GlassButton>
 
-            <AnimatePresence>
-              {isOpen && !isSettings && (
-                <Motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                  className={`lg-popover absolute top-11 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-50 p-1`}
-                >
-                  {vehicles.map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedVehicleId(v.id);
-                        setIsOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold rounded-xl transition-colors ${selectedVehicleId === v.id ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`}
+              <AnimatePresence>
+                {featuresOpen && (
+                  <Motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
+                    className={`lg-popover absolute top-12 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-[110] p-1 space-y-0.5`}
+                  >
+                    <NavLink
+                      to="/trip-estimator"
+                      onClick={() => setFeaturesOpen(false)}
+                      className={({ isActive }) =>
+                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                      }
                     >
-                      <span className="truncate">{v.name}</span>
-                      {selectedVehicleId === v.id && <Check className="w-3.5 h-3.5" />}
-                    </button>
-                  ))}
-                </Motion.div>
-              )}
-            </AnimatePresence>
+                      <Path weight="duotone" className="w-4 h-4" />
+                      {t("trip_estimator")}
+                    </NavLink>
+                    <NavLink
+                      to="/tyre-calculator"
+                      onClick={() => setFeaturesOpen(false)}
+                      className={({ isActive }) =>
+                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                      }
+                    >
+                      <Tire weight="duotone" className="w-4 h-4" />
+                      {t("tyre_size")}
+                    </NavLink>
+                    <NavLink
+                      to="/maintenance"
+                      onClick={() => setFeaturesOpen(false)}
+                      className={({ isActive }) =>
+                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
+                      }
+                    >
+                      <Wrench weight="duotone" className="w-4 h-4" />
+                      {t("maintenance")}
+                    </NavLink>
+                  </Motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-
-          {alertLabel && (
-            <button
-              type="button"
-              onClick={() => navigate("/maintenance")}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/90 text-white border border-white/15 text-[10px] font-bold shadow-md active:scale-95"
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${alertUrgent ? "bg-red-400 animate-ping" : "bg-amber-400 animate-pulse"}`}
-              />
-              <span className="truncate max-w-[115px]">{alertLabel}</span>
-            </button>
-          )}
-
-          <div className="relative" ref={featuresDropdownRef}>
-            <button
-              type="button"
-              onClick={() => setFeaturesOpen(!featuresOpen)}
-              className="lg-dock flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white rounded-2xl active:scale-95"
-            >
-              <Wrench weight="duotone" className="w-4 h-4 text-cyan-500" />
-              <span>{t("tools")}</span>
-              <CaretDown
-                weight="bold"
-                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-
-            <AnimatePresence>
-              {featuresOpen && (
-                <Motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                  className={`lg-popover absolute top-11 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-50 p-1 space-y-0.5`}
-                >
-                  <NavLink
-                    to="/trip-estimator"
-                    onClick={() => setFeaturesOpen(false)}
-                    className={({ isActive }) =>
-                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                    }
-                  >
-                    <Path weight="duotone" className="w-4 h-4" />
-                    {t("trip_estimator")}
-                  </NavLink>
-                  <NavLink
-                    to="/tyre-calculator"
-                    onClick={() => setFeaturesOpen(false)}
-                    className={({ isActive }) =>
-                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                    }
-                  >
-                    <Tire weight="duotone" className="w-4 h-4" />
-                    {t("tyre_size")}
-                  </NavLink>
-                  <NavLink
-                    to="/maintenance"
-                    onClick={() => setFeaturesOpen(false)}
-                    className={({ isActive }) =>
-                      `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                    }
-                  >
-                    <Wrench weight="duotone" className="w-4 h-4" />
-                    {t("maintenance")}
-                  </NavLink>
-                </Motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </header>
+        </header>
+      </>
     );
   }
 
@@ -701,9 +718,12 @@ export default function App() {
         </div>
       )}
 
-      <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
+      {!isLiquid && (
+        <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
+      )}
 
       <main
+        data-lgw-scroll-container={isLiquid ? "true" : undefined}
         className={cn(
           "flex-1 min-h-0 overflow-y-auto overscroll-contain relative z-10 px-5",
           isLiquid
@@ -1020,7 +1040,11 @@ export default function App() {
   return (
     <LiquidGlassStage>
       {shell}
-      <GlassStage.Chrome>{showBottomNav && <LiquidTabBar />}</GlassStage.Chrome>
+      <GlassStage.Chrome>
+        <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
+        {showBottomNav && <LiquidTabBar />}
+        <div id={LGW_CHROME_PORTAL_ID} className="pointer-events-none" />
+      </GlassStage.Chrome>
     </LiquidGlassStage>
   );
 }

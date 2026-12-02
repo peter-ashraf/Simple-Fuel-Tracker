@@ -5,7 +5,9 @@ import { useFuel } from '../hooks/useFuelContext';
 import { Input, Label, Card, PageWrapper, cn } from './ui';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
 import { useUIStyle } from '../hooks/useUIStyle';
+import { getChromePortalTarget } from '../hooks/useLiquidStage';
 
 export default function MaintenanceForm() {
   const { addMaintenanceEntry, maintenanceSettings, maintenanceSystems, getCategoryById } = useFuel();
@@ -137,6 +139,38 @@ export default function MaintenanceForm() {
         document.body
       )}
 
+      {isLiquid && createPortal(
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-0 z-[45] px-4 pointer-events-none">
+          <div className="max-w-lg mx-auto pointer-events-auto">
+            <GlassSurface radius={26} applyScrim className="w-full p-2 shadow-xl">
+              <div className="grid grid-cols-3 gap-2">
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => navigate('/maintenance')}
+                  className="col-span-1 w-full !px-3 text-xs font-bold"
+                >
+                  <CaretLeft weight="duotone" className={cn("h-4 w-4 shrink-0", isRtl && "rotate-180")} />
+                  <span className="truncate">{t('cancel')}</span>
+                </GlassButton>
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={!performedAtODO || !intervalKm}
+                  optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                  className={cn("col-span-2 w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300", (!performedAtODO || !intervalKm) && "opacity-45 pointer-events-none")}
+                >
+                  <Plus weight="bold" className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{t('save')} {getCategoryLabel(selectedCategory)}</span>
+                </GlassButton>
+              </div>
+            </GlassSurface>
+          </div>
+        </div>,
+        getChromePortalTarget(),
+      )}
+
       <PageWrapper>
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
@@ -148,7 +182,7 @@ export default function MaintenanceForm() {
           </div>
         </div>
 
-        <div className={cn(isLiquid ? "pb-8 space-y-4" : "pb-24")}>
+        <div className={cn(isLiquid ? "pb-32 space-y-4" : "pb-24")}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <Card className="p-6">
               <div className="space-y-6">
@@ -181,28 +215,6 @@ export default function MaintenanceForm() {
               </div>
             </Card>
           </form>
-
-          {isLiquid && (
-            <div className="grid grid-cols-3 gap-2.5">
-              <button
-                type="button"
-                onClick={() => navigate('/maintenance')}
-                className="lg-surface col-span-1 flex items-center justify-center gap-1.5 rounded-2xl py-3.5 text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98]"
-              >
-                <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
-                <span>{t('cancel')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={!performedAtODO || !intervalKm}
-                className="cta-shimmer col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50"
-              >
-                <Plus weight="bold" className="h-4 w-4" />
-                <span>{t('save')} {getCategoryLabel(selectedCategory)}</span>
-              </button>
-            </div>
-          )}
         </div>
       </PageWrapper>
     </>

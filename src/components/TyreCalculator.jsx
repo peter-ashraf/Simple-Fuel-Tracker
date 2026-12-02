@@ -23,7 +23,9 @@ import { useFuel } from '../hooks/useFuelContext';
 import { compareTyreSizes, validateTyreDimensions, commonTyreSizes, formatTyreSize } from '../utils/tyreCalculator';
 import TyreComparisonHistory from './TyreComparisonHistory';
 import { useTranslation } from 'react-i18next';
+import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
 import { useUIStyle } from '../hooks/useUIStyle';
+import { getChromePortalTarget } from '../hooks/useLiquidStage';
 
 export default function TyreCalculator() {
   const { addTyreComparison, activeVehicle, stats } = useFuel();
@@ -100,7 +102,43 @@ export default function TyreCalculator() {
         document.body
       )}
 
-      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-56")}>
+      {isLiquid && createPortal(
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-0 z-[45] px-4 pointer-events-none">
+          <div className="max-w-lg mx-auto pointer-events-auto">
+            <GlassSurface radius={26} applyScrim className="w-full p-2 shadow-xl">
+              <div className="grid grid-cols-2 gap-2">
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => navigate('/')}
+                  className="w-full !px-4 text-sm font-bold"
+                >
+                  <CaretLeft weight="duotone" className={cn("h-4 w-4 shrink-0", isRtl && "rotate-180")} />
+                  <span>{t('back')}</span>
+                </GlassButton>
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => {
+                    addTyreComparison(result);
+                    setSaved(true);
+                    setTimeout(() => setSaved(false), 3000);
+                  }}
+                  disabled={!result || saved}
+                  optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                  className={cn("w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300", (!result || saved) && "opacity-45 pointer-events-none")}
+                >
+                  <FloppyDisk weight="duotone" className="h-4 w-4 shrink-0" />
+                  <span>{t('save')}</span>
+                </GlassButton>
+              </div>
+            </GlassSurface>
+          </div>
+        </div>,
+        getChromePortalTarget(),
+      )}
+
+      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-32" : "pb-56")}>
         <LiquidToolsHeader />
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
@@ -151,43 +189,25 @@ export default function TyreCalculator() {
              {formatTyreSize(newTyre)}
           </div>
           {isLiquid && (
-            <div className="grid grid-cols-4 gap-2">
-              <button
+            <div className="grid grid-cols-4 gap-2 pt-1">
+              <GlassButton
+                size="md"
                 type="button"
                 onClick={handleCalculate}
-                className="cta-shimmer col-span-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25"
+                optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                className="col-span-3 w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300"
               >
                 {t("calculate")}
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
+                size="md"
                 type="button"
                 onClick={handleReset}
                 aria-label={t("cancel")}
-                className="col-span-1 flex items-center justify-center rounded-2xl bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white"
+                className="col-span-1 w-full !px-0"
               >
                 <ArrowCounterClockwise weight="duotone" className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/")}
-                className="col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-slate-200/80 py-2.5 text-xs font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
-              >
-                <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
-                <span>{t("back")}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  addTyreComparison(result);
-                  setSaved(true);
-                  setTimeout(() => setSaved(false), 3000);
-                }}
-                disabled={!result || saved}
-                className="col-span-2 flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-500/20 py-2.5 text-xs font-bold text-emerald-600 disabled:opacity-45 dark:text-emerald-400"
-              >
-                <FloppyDisk weight="duotone" className="h-4 w-4" />
-                <span>{t("save")}</span>
-              </button>
+              </GlassButton>
             </div>
           )}
         </Card>

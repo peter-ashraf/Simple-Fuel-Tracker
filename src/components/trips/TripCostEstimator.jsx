@@ -27,7 +27,9 @@ import {
 } from "../../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { useUIStyle } from "../../hooks/useUIStyle";
+import { getChromePortalTarget } from "../../hooks/useLiquidStage";
 
 const getConfidenceColor = (confidence) => {
   switch (confidence) {
@@ -269,7 +271,39 @@ export default function TripCostEstimator() {
         document.body,
       )}
 
-      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-6" : "pb-32")}>
+      {isLiquid && createPortal(
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-0 z-[45] px-4 pointer-events-none">
+          <div className="max-w-lg mx-auto pointer-events-auto">
+            <GlassSurface radius={26} applyScrim className="w-full p-2 shadow-xl">
+              <div className="grid grid-cols-2 gap-2">
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="w-full !px-4 text-sm font-bold"
+                >
+                  <CaretLeft weight="duotone" className={cn("h-4 w-4 shrink-0", isRtl && "rotate-180")} />
+                  <span>{t("back")}</span>
+                </GlassButton>
+                <GlassButton
+                  size="md"
+                  type="button"
+                  onClick={() => estimate && addTripEstimate(estimate)}
+                  disabled={!estimate}
+                  optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+                  className={cn("w-full !px-4 text-sm font-extrabold text-emerald-700 dark:text-emerald-300", !estimate && "opacity-45 pointer-events-none")}
+                >
+                  <Check weight="bold" className="h-4 w-4 shrink-0" />
+                  <span>{t("save")}</span>
+                </GlassButton>
+              </div>
+            </GlassSurface>
+          </div>
+        </div>,
+        getChromePortalTarget(),
+      )}
+
+      <PageWrapper className={cn("space-y-6", isLiquid ? "pb-32" : "pb-32")}>
         <LiquidToolsHeader />
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -518,28 +552,6 @@ export default function TripCostEstimator() {
           <Card>
             <EstimateDetails data={estimate} t={t} cn={cn} />
           </Card>
-        )}
-
-        {isLiquid && (
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="lg-surface flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-[0.98]"
-            >
-              <CaretLeft weight="duotone" className={cn("h-4 w-4", isRtl && "rotate-180")} />
-              <span>{t("back")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => estimate && addTripEstimate(estimate)}
-              disabled={!estimate}
-              className="cta-shimmer flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 disabled:opacity-50"
-            >
-              <Check weight="bold" className="h-4 w-4" />
-              <span>{t("save")}</span>
-            </button>
-          </div>
         )}
 
         <section className="pt-2">

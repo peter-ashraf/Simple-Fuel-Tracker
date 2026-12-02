@@ -10,8 +10,10 @@ import {
   preparePredictiveData,
 } from "../utils/aiDataPrep";
 import { useTranslation } from "react-i18next";
+import { GlassOrb } from "@pavlonekrasov/liquid-glass-web";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
+import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import ChatUI from "./ui/ChatUI";
 import { parseQuery } from "../utils/queryParser";
 import { executeQuery } from "../services/queryExecutor";
@@ -341,21 +343,51 @@ export default function AIInsightsModal() {
 
   return (
     <>
-      {floatingEnabled && !isOpen && createPortal(
+      {floatingEnabled && !isOpen && isLiquid && createPortal(
+        <div
+          className="flex flex-col gap-3 pointer-events-auto"
+          style={{ position: "fixed", bottom: "96px", right: "20px", zIndex: 48, direction: "ltr" }}
+        >
+          <GlassOrb
+            size="md"
+            type="button"
+            onClick={handleOpen}
+            aria-label="AI Assistant"
+            title="AI Assistant"
+            optics={{ tintColor: "#10b981", bodyOpacity: 0.34 }}
+            className="text-emerald-600 dark:text-emerald-300"
+          >
+            <Brain weight="fill" className="w-6 h-6" />
+          </GlassOrb>
+          <GlassOrb
+            size="md"
+            type="button"
+            onClick={() => {
+              handleOpen();
+              setSelectedMode("chat");
+              setAutoStartMic(true);
+            }}
+            aria-label="Voice Input"
+            title="Voice Input"
+            optics={{ tintColor: "#06b6d4", bodyOpacity: 0.34 }}
+            className="text-cyan-600 dark:text-cyan-300"
+          >
+            <Microphone weight="fill" className="w-6 h-6" />
+          </GlassOrb>
+        </div>,
+        getChromePortalTarget(),
+      )}
+
+      {floatingEnabled && !isOpen && !isLiquid && createPortal(
         <div className="flex flex-col gap-3" style={{ position: 'fixed', bottom: '96px', right: '24px', zIndex: 99999, direction: 'ltr' }}>
           <button
             type="button"
             onClick={handleOpen}
-            className={cn(
-              "group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900",
-              isLiquid
-                ? "bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 shadow-cyan-500/35 hover:shadow-cyan-500/50 focus:ring-cyan-300"
-                : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/50 focus:ring-purple-300",
-            )}
+            className="group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900 bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/50 focus:ring-purple-300"
           >
             {/* Pulsing glow effect */}
-            <span className={cn("absolute inset-0 rounded-full opacity-75 animate-ping", isLiquid ? "bg-gradient-to-br from-emerald-500 to-cyan-500" : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600")} />
-            <span className={cn("absolute inset-0 rounded-full opacity-50 blur-md group-hover:opacity-75 transition-opacity duration-300", isLiquid ? "bg-gradient-to-br from-emerald-500 to-cyan-500" : "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600")} />
+            <span className="absolute inset-0 rounded-full opacity-75 animate-ping bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600" />
+            <span className="absolute inset-0 rounded-full opacity-50 blur-md group-hover:opacity-75 transition-opacity duration-300 bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600" />
             
             {/* Inner glow */}
             <span className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-cyan-400/20 blur-sm" />
@@ -375,12 +407,7 @@ export default function AIInsightsModal() {
               setSelectedMode('chat');
               setAutoStartMic(true);
             }}
-            className={cn(
-              "group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900",
-              isLiquid
-                ? "bg-gradient-to-br from-cyan-500 to-sky-600 shadow-cyan-500/35 hover:shadow-cyan-500/50 focus:ring-cyan-300"
-                : "bg-gradient-to-br from-rose-500 to-red-600 shadow-red-500/30 hover:shadow-red-500/50 focus:ring-red-300",
-            )}
+            className="group relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900 bg-gradient-to-br from-rose-500 to-red-600 shadow-red-500/30 hover:shadow-red-500/50 focus:ring-red-300"
           >
             <Microphone weight="fill" className="w-6 h-6 relative z-10" />
             <span className="absolute right-full mr-3 px-3 py-1.5 bg-slate-900 dark:bg-slate-700 text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
