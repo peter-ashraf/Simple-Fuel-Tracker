@@ -4,6 +4,7 @@ import { Sparkle, CheckCircle, WarningCircle, ArrowClockwise, ChartLine, Gauge, 
 import { aiService } from "../services/aiService";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
+import { GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 export default function AISettings() {
@@ -407,25 +408,47 @@ export default function AISettings() {
                     transition: { duration: 0.15 },
                   }}
                   transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className="absolute right-0 top-10 w-32 bg-white/95 dark:bg-black/90 backdrop-blur-2xl border border-slate-200/50 dark:border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right"
+                  className={isLiquid
+                    ? "absolute right-0 top-10 w-36 z-50 origin-top-right"
+                    : "absolute right-0 top-10 w-32 bg-white/95 dark:bg-black/90 backdrop-blur-2xl border border-slate-200/50 dark:border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right"}
                 >
-                  <div className="p-1">
-                    {historyOptions.map((option) => (
-                      <button
-                        key={option.value}
-                        onClick={() => {
-                          setConversationHistoryDays(option.value);
-                          setIsHistoryDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold rounded-xl transition-colors ${conversationHistoryDays === option.value ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.04]"}`}
-                      >
-                        <span>{option.label}</span>
-                        {conversationHistoryDays === option.value && (
-                          <Check className="w-4 h-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  {isLiquid ? (
+                    <GlassSurface radius={18} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
+                      {historyOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setConversationHistoryDays(option.value);
+                            setIsHistoryDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 text-sm font-semibold rounded-xl transition-colors ${conversationHistoryDays === option.value ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`}
+                        >
+                          <span>{option.label}</span>
+                          {conversationHistoryDays === option.value && (
+                            <Check className="w-4 h-4" />
+                          )}
+                        </button>
+                      ))}
+                    </GlassSurface>
+                  ) : (
+                    <div className="p-1">
+                      {historyOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setConversationHistoryDays(option.value);
+                            setIsHistoryDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold rounded-xl transition-colors ${conversationHistoryDays === option.value ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.04]"}`}
+                        >
+                          <span>{option.label}</span>
+                          {conversationHistoryDays === option.value && (
+                            <Check className="w-4 h-4" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </Motion.div>
               )}
             </AnimatePresence>

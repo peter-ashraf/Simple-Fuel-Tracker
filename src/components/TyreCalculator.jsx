@@ -169,12 +169,22 @@ export default function TyreCalculator() {
                 </button>
                 <AnimatePresence>
                    {sizesOpen && (
-                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn("absolute top-full mt-2 w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20", isRtl ? "left-0" : "right-0")}>
-                        <div className="p-1 max-h-48 overflow-y-auto no-scrollbar">
-                           {commonTyreSizes.map((s, i) => (
-                             <button type="button" key={i} onClick={() => { setNewTyre(s); setSizesOpen(false); }} className="w-full text-start px-3 py-2 text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/5 rounded-lg">{s.label}</button>
-                           ))}
-                        </div>
+                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className={cn(isLiquid ? "absolute top-full mt-2 w-40 z-20" : "absolute top-full mt-2 w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20", isRtl ? "left-0" : "right-0")}>
+                        {isLiquid ? (
+                          <GlassSurface radius={18} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
+                            <div className="max-h-48 overflow-y-auto no-scrollbar">
+                               {commonTyreSizes.map((s, i) => (
+                                 <button type="button" key={i} onClick={() => { setNewTyre(s); setSizesOpen(false); }} className="w-full text-start px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15 rounded-xl transition-colors">{s.label}</button>
+                               ))}
+                            </div>
+                          </GlassSurface>
+                        ) : (
+                          <div className="p-1 max-h-48 overflow-y-auto no-scrollbar">
+                             {commonTyreSizes.map((s, i) => (
+                               <button type="button" key={i} onClick={() => { setNewTyre(s); setSizesOpen(false); }} className="w-full text-start px-3 py-2 text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/5 rounded-lg">{s.label}</button>
+                             ))}
+                          </div>
+                        )}
                      </motion.div>
                    )}
                 </AnimatePresence>

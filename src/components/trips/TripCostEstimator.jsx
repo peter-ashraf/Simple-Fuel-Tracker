@@ -352,29 +352,54 @@ export default function TripCostEstimator() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
                       className={cn(
-                        "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
+                        isLiquid
+                          ? "absolute top-full mt-2 w-24 z-20"
+                          : "absolute top-full mt-2 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl z-20",
                         isRtl ? "left-0" : "right-0",
                       )}
                     >
-                      <div className="p-1">
-                        {["km", "miles"].map((unit) => (
-                          <button
-                            key={unit}
-                            onClick={() => {
-                              setDistanceUnit(unit);
-                              setIsUnitDropdownOpen(false);
-                            }}
-                            className={cn(
-                              "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
-                              distanceUnit === unit
-                                ? "bg-emerald-500 text-white"
-                                : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
-                            )}
-                          >
-                            {unit.toUpperCase()}
-                          </button>
-                        ))}
-                      </div>
+                      {isLiquid ? (
+                        <GlassSurface radius={16} applyScrim interactive={false} className="w-full p-1 shadow-2xl overflow-hidden">
+                          {["km", "miles"].map((unit) => (
+                            <button
+                              key={unit}
+                              type="button"
+                              onClick={() => {
+                                setDistanceUnit(unit);
+                                setIsUnitDropdownOpen(false);
+                              }}
+                              className={cn(
+                                "w-full text-center px-3 py-2 text-xs font-bold rounded-xl transition-colors",
+                                distanceUnit === unit
+                                  ? "bg-emerald-500 text-white"
+                                  : "hover:bg-black/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100",
+                              )}
+                            >
+                              {unit.toUpperCase()}
+                            </button>
+                          ))}
+                        </GlassSurface>
+                      ) : (
+                        <div className="p-1">
+                          {["km", "miles"].map((unit) => (
+                            <button
+                              key={unit}
+                              onClick={() => {
+                                setDistanceUnit(unit);
+                                setIsUnitDropdownOpen(false);
+                              }}
+                              className={cn(
+                                "w-full text-center px-3 py-2 text-xs font-bold rounded-lg transition-colors",
+                                distanceUnit === unit
+                                  ? "bg-emerald-500 text-white"
+                                  : "hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400",
+                              )}
+                            >
+                              {unit.toUpperCase()}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

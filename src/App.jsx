@@ -28,9 +28,9 @@ import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
-import { LGW_CHROME_PORTAL_ID, useIsDark } from "./hooks/useLiquidStage";
+import { LGW_CHROME_PORTAL_ID, useIsDark, useLiquidStage } from "./hooks/useLiquidStage";
 import LiquidTabBar, { LiquidGlassStage } from "./components/LiquidTabBar";
-import { GlassButton, GlassScrollEdge, GlassStage } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassScrollEdge, GlassStage, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
 
@@ -92,6 +92,7 @@ function Header({ alertLabel, alertUrgent }) {
   const { t, i18n } = useTranslation();
   const { isLiquid } = useUIStyle();
   const isDark = useIsDark();
+  const { bumpLayoutVersion } = useLiquidStage();
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
@@ -103,7 +104,7 @@ function Header({ alertLabel, alertUrgent }) {
   const activeVehicle = vehicles.find((v) => v.id === selectedVehicleId);
   const isRtl = i18n.language === "ar";
 
-  // Close dropdowns on outside click
+  // Close dropdowns on outside click or Escape
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -116,9 +117,25 @@ function Header({ alertLabel, alertUrgent }) {
         setFeaturesOpen(false);
       }
     }
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        setFeaturesOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
+
+  useEffect(() => {
+    if (isLiquid) {
+      bumpLayoutVersion();
+    }
+  }, [isLiquid, isOpen, featuresOpen, bumpLayoutVersion]);
 
   if (isLiquid) {
     return (
@@ -157,22 +174,29 @@ function Header({ alertLabel, alertUrgent }) {
                     initial={{ opacity: 0, y: -8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                    className={`lg-popover absolute top-12 ${isRtl ? "right-0" : "left-0"} w-48 rounded-2xl shadow-2xl overflow-hidden z-[110] p-1`}
+                    className={`absolute top-12 ${isRtl ? "right-0" : "left-0"} w-48 z-[110]`}
                   >
-                    {vehicles.map((v) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedVehicleId(v.id);
-                          setIsOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold rounded-xl transition-colors ${selectedVehicleId === v.id ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`}
-                      >
-                        <span className="truncate">{v.name}</span>
-                        {selectedVehicleId === v.id && <Check className="w-3.5 h-3.5" />}
-                      </button>
-                    ))}
+                    <GlassSurface
+                      radius={22}
+                      applyScrim
+                      interactive={false}
+                      className="w-full p-1.5 shadow-2xl overflow-hidden"
+                    >
+                      {vehicles.map((v) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVehicleId(v.id);
+                            setIsOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold rounded-xl transition-colors ${selectedVehicleId === v.id ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`}
+                        >
+                          <span className="truncate">{v.name}</span>
+                          {selectedVehicleId === v.id && <Check className="w-3.5 h-3.5" />}
+                        </button>
+                      ))}
+                    </GlassSurface>
                   </Motion.div>
                 )}
               </AnimatePresence>
@@ -217,38 +241,45 @@ function Header({ alertLabel, alertUrgent }) {
                     initial={{ opacity: 0, y: -8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.14 } }}
-                    className={`lg-popover absolute top-12 ${isRtl ? "left-0" : "right-0"} w-52 rounded-2xl shadow-2xl overflow-hidden z-[110] p-1 space-y-0.5`}
+                    className={`absolute top-12 ${isRtl ? "left-0" : "right-0"} w-52 z-[110]`}
                   >
-                    <NavLink
-                      to="/trip-estimator"
-                      onClick={() => setFeaturesOpen(false)}
-                      className={({ isActive }) =>
-                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                      }
+                    <GlassSurface
+                      radius={22}
+                      applyScrim
+                      interactive={false}
+                      className="w-full p-1.5 space-y-0.5 shadow-2xl overflow-hidden"
                     >
-                      <Path weight="duotone" className="w-4 h-4" />
-                      {t("trip_estimator")}
-                    </NavLink>
-                    <NavLink
-                      to="/tyre-calculator"
-                      onClick={() => setFeaturesOpen(false)}
-                      className={({ isActive }) =>
-                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                      }
-                    >
-                      <Tire weight="duotone" className="w-4 h-4" />
-                      {t("tyre_size")}
-                    </NavLink>
-                    <NavLink
-                      to="/maintenance"
-                      onClick={() => setFeaturesOpen(false)}
-                      className={({ isActive }) =>
-                        `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10"}`
-                      }
-                    >
-                      <Wrench weight="duotone" className="w-4 h-4" />
-                      {t("maintenance")}
-                    </NavLink>
+                      <NavLink
+                        to="/trip-estimator"
+                        onClick={() => setFeaturesOpen(false)}
+                        className={({ isActive }) =>
+                          `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`
+                        }
+                      >
+                        <Path weight="duotone" className="w-4 h-4" />
+                        {t("trip_estimator")}
+                      </NavLink>
+                      <NavLink
+                        to="/tyre-calculator"
+                        onClick={() => setFeaturesOpen(false)}
+                        className={({ isActive }) =>
+                          `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`
+                        }
+                      >
+                        <Tire weight="duotone" className="w-4 h-4" />
+                        {t("tyre_size")}
+                      </NavLink>
+                      <NavLink
+                        to="/maintenance"
+                        onClick={() => setFeaturesOpen(false)}
+                        className={({ isActive }) =>
+                          `w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold rounded-xl transition-colors ${isActive ? "bg-emerald-500 text-white" : "text-slate-800 dark:text-slate-100 hover:bg-black/10 dark:hover:bg-white/15"}`
+                        }
+                      >
+                        <Wrench weight="duotone" className="w-4 h-4" />
+                        {t("maintenance")}
+                      </NavLink>
+                    </GlassSurface>
                   </Motion.div>
                 )}
               </AnimatePresence>
