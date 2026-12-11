@@ -14,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "./ui/glass";
 import Tesseract from "tesseract.js";
 import { useFuel } from "../hooks/useFuelContext";
 import { useLocationDetection } from "../hooks/useLocationDetection";
