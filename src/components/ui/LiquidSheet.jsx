@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassSurface } from "./glass";
 import { getChromePortalTarget, useLiquidStage } from "../../hooks/useLiquidStage";
 import { cn } from "./index";
 
@@ -47,7 +47,6 @@ export function LiquidSheet({
   showCloseButton = true,
   closeOnBackdrop = true,
   dismissible = true,
-  sheetEngine,
   className,
   bodyClassName = "p-4",
 }) {
@@ -173,9 +172,6 @@ export function LiquidSheet({
           >
             <GlassSurface
               radius={30}
-              applyScrim
-              interactive={false}
-              engine={sheetEngine}
               className={cn(
                 "w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl",
                 className,

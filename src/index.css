@@ -566,35 +566,3 @@ input.hud-range::-webkit-slider-thumb {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
-
-/* Liquid mode: GlassTabBar (liquid-glass-web) accent + sizing. Scoped to the dock. */
-.lg-glass-tabbar,
-.lg-glass-tabbar .lgw-tabbar-wrap {
-  overflow: visible;
-}
-.lg-glass-tabbar .lgw-tabbar-wrap,
-.lg-glass-tabbar .lgw-tabbar {
-  width: 100%;
-}
-.lg-glass-tabbar .lgw-tabbar {
-  padding: 4px;
-}
-.lg-glass-tabbar .lgw-tabbar__thumb--refracting-loupe {
-  background-color: rgba(16, 185, 129, 0.16);
-}
-.dark .lg-glass-tabbar .lgw-tabbar__thumb--refracting-loupe {
-  background-color: rgba(16, 185, 129, 0.22);
-}
-.lg-glass-tabbar .lgw-tabbar-wrap .lgw-tab {
-  min-height: 56px;
-  width: auto;
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline: 2px;
-}
-.lg-glass-tabbar .lgw-tabbar-wrap .lgw-tab.is-active {
-  color: #10b981;
-}
-.dark .lg-glass-tabbar .lgw-tabbar-wrap .lgw-tab.is-active {
-  color: #34d399;
-}

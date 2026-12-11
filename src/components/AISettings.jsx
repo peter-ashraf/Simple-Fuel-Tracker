@@ -4,7 +4,7 @@ import { Sparkle, CheckCircle, WarningCircle, ArrowClockwise, ChartLine, Gauge, 
 import { aiService } from "../services/aiService";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
-import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "./ui/glass";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 export default function AISettings() {

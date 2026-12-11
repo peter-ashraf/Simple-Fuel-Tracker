@@ -8,7 +8,7 @@ import {
   SpinnerGap,
 } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
-import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "./ui/glass";
 import { LiquidSlider, LiquidSwitch, Modal, cn } from "./ui";
 import { useUIStyle } from "../hooks/useUIStyle";
 

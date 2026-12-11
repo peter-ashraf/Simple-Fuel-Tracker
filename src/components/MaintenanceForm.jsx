@@ -5,7 +5,7 @@ import { useFuel } from '../hooks/useFuelContext';
 import { Input, Label, Card, PageWrapper, cn } from './ui';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton, GlassSurface } from "./ui/glass";
 import { useUIStyle } from '../hooks/useUIStyle';
 import { getChromePortalTarget } from '../hooks/useLiquidStage';
 
