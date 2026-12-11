@@ -28,9 +28,9 @@ import { authService } from "./services/authService";
 import { calculateAverageDailyDistance } from "./utils/calculations";
 import { buildMaintenanceForecast } from "./utils/maintenanceForecast";
 import { useUIStyle } from "./hooks/useUIStyle";
-import { LGW_CHROME_PORTAL_ID, useIsDark, useLiquidStage } from "./hooks/useLiquidStage";
-import LiquidTabBar, { LiquidGlassStage } from "./components/LiquidTabBar";
-import { GlassButton, GlassScrollEdge, GlassStage } from "@pavlonekrasov/liquid-glass-web";
+import { LGW_CHROME_PORTAL_ID, useLiquidStage } from "./hooks/useLiquidStage";
+import LiquidTabBar from "./components/LiquidTabBar";
+import { GlassButton } from "./components/ui/glass";
 import { LiquidMenu } from "./components/ui";
 import { UIRolloutIntroModal } from "./components/UIRolloutPrompts";
 import { IS_LOCAL_SANDBOX } from "./config/sandboxConfig";
@@ -92,7 +92,6 @@ function Header({ alertLabel, alertUrgent }) {
   const { vehicles, selectedVehicleId, setSelectedVehicleId } = useFuel();
   const { t, i18n } = useTranslation();
   const { isLiquid } = useUIStyle();
-  const isDark = useIsDark();
   const { bumpLayoutVersion } = useLiquidStage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -176,11 +175,11 @@ function Header({ alertLabel, alertUrgent }) {
 
     return (
       <>
-        <GlassScrollEdge
-          position="top"
-          height={84}
-          tintColor={isDark ? "#05090f" : "#f4f7f9"}
-          className="!z-30 pointer-events-none"
+        {/* Plain frost top fade (spike): the old GlassScrollEdge has no
+            zakisheriff/snell equivalent, so this is a CSS frost fallback. */}
+        <div
+          aria-hidden="true"
+          className="fixed top-0 inset-x-0 h-[84px] z-30 pointer-events-none bg-gradient-to-b from-[#f4f7f9] dark:from-[#05090f] to-transparent backdrop-blur-sm"
         />
         <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2 flex items-center justify-center pointer-events-none">
           <div className="w-full max-w-lg flex items-center justify-between gap-1.5 pointer-events-auto">
@@ -732,6 +731,7 @@ export default function App() {
 
       <main
         data-lgw-scroll-container={isLiquid ? "true" : undefined}
+        data-glass-text={isLiquid ? "" : undefined}
         className={cn(
           "flex-1 min-h-0 overflow-y-auto overscroll-contain relative z-10 px-5",
           isLiquid
@@ -1042,17 +1042,15 @@ export default function App() {
 
   if (!isLiquid) return shell;
 
-  // Liquid mode: the whole app shell is the glass "scene" (refracted behind the
-  // bar by the svg-content engine); the dock lives in the Chrome slot.
-  // fullscreen={false}: the shell already owns the 100dvh layout.
+  // Liquid mode (spike): no GlassStage — zakisheriff surfaces refract their
+  // own content and the snell dock repaints its backdrop, so the shell,
+  // header, dock and the modal/toast portal host render directly.
   return (
-    <LiquidGlassStage>
+    <>
       {shell}
-      <GlassStage.Chrome>
-        <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
-        {showBottomNav && <LiquidTabBar />}
-        <div id={LGW_CHROME_PORTAL_ID} className="pointer-events-none" />
-      </GlassStage.Chrome>
-    </LiquidGlassStage>
+      <Header alertLabel={urgentAlert.label} alertUrgent={urgentAlert.urgent} />
+      {showBottomNav && <LiquidTabBar />}
+      <div id={LGW_CHROME_PORTAL_ID} className="pointer-events-none" />
+    </>
   );
 }
