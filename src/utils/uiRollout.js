@@ -12,49 +12,6 @@ export function normalizeGlassIntensity(value) {
   return GLASS_INTENSITIES.includes(value) ? value : DEFAULT_GLASS_INTENSITY;
 }
 
-/**
- * Returns explicit material props for GlassStage so stage/children never loop
- * via syncStageConfig.
- */
-export function resolveGlassStageProps(intensity, isDark) {
-  const normalized = normalizeGlassIntensity(intensity);
-  const optics = {
-    tintColor: "#10b981",
-    foreground: isDark ? "light" : "dark",
-  };
-
-  if (normalized === "low") {
-    return {
-      variant: "tinted",
-      refraction: 0.45,
-      dispersion: 0.2,
-      frost: 6,
-      engine: "frost",
-      optics,
-    };
-  }
-
-  if (normalized === "high") {
-    return {
-      variant: "clear",
-      refraction: 1.25,
-      dispersion: 0.9,
-      frost: 0.8,
-      engine: "auto",
-      optics,
-    };
-  }
-
-  return {
-    variant: "regular",
-    refraction: 1.0,
-    dispersion: 0.62,
-    frost: 1.8,
-    engine: "auto",
-    optics,
-  };
-}
-
 export function computeRolloutFlags({
   uiStyle,
   introSeen,

@@ -1,5 +1,6 @@
-import { GlassSwitch } from "@pavlonekrasov/liquid-glass-web";
+import { GlassSwitch } from "@zakisheriff/liquid-glass";
 import { useUIStyle } from "../../hooks/useUIStyle";
+import { useGlassIntensity } from "./glassIntensity";
 
 export function LiquidSwitch({
   checked,
@@ -10,6 +11,7 @@ export function LiquidSwitch({
   classicFallback,
 }) {
   const { isLiquid } = useUIStyle();
+  const intensity = useGlassIntensity();
 
   if (!isLiquid) {
     return classicFallback ?? null;
@@ -18,10 +20,11 @@ export function LiquidSwitch({
   return (
     <GlassSwitch
       checked={Boolean(checked)}
-      onCheckedChange={onCheckedChange}
+      onChange={onCheckedChange}
       disabled={disabled}
       aria-label={ariaLabel}
-      optics={{ tintColor: "#10b981" }}
+      tint="#10b981"
+      intensity={intensity}
       className={className}
     />
   );

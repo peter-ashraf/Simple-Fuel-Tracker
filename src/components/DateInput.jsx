@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { GlassSurface } from '@pavlonekrasov/liquid-glass-web';
+import { GlassSurface } from "./ui/glass";
 import { Input } from './ui';
 import { Calendar } from './Calendar';
 import { AnimatePresence } from 'framer-motion';

@@ -6,6 +6,7 @@ import { FuelProvider } from './hooks/useFuelContext.jsx'
 import { ThemeProvider } from './hooks/useTheme.jsx'
 import { UIStyleProvider } from './hooks/useUIStyle.jsx'
 import './index.css'
+import '@zakisheriff/liquid-glass/styles.css'
 import './i18n'
 import App from './App.jsx'
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Warning, Trash, WarningCircle } from '@phosphor-icons/react';
-import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton } from "./glass";
 import { useUIStyle } from '../../hooks/useUIStyle';
 import { LiquidSheet } from './LiquidSheet';
 import { cn } from './index';

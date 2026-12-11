@@ -67,22 +67,11 @@ export function UIStyleProvider({ children }) {
     root.style.backgroundColor = bgColor;
   }, [isLiquid, glassIntensity]);
 
-  // Continuous wall-clock conic angle for Aurora AI borders so animations never restart on click
-  useEffect(() => {
-    if (!isLiquid || typeof requestAnimationFrame !== "function") return undefined;
-
-    let rafId = 0;
-    const tick = (now) => {
-      document.documentElement.style.setProperty(
-        "--aurora-angle",
-        `${((now / 15) % 360).toFixed(2)}deg`,
-      );
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(rafId);
-  }, [isLiquid]);
+  // NOTE (spike): the old continuous requestAnimationFrame loop that
+  // updated --aurora-angle every frame in liquid mode was removed — it
+  // forced a style recalc every frame and was part of the iOS lag. The
+  // aurora beam gradient now uses its CSS fallback angle (0deg) and is
+  // static. Visual layout is unchanged; only the rotation is gone.
 
   const setUIStyle = useCallback(
     (nextStyle) => {

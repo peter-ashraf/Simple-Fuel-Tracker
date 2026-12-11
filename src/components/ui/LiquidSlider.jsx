@@ -1,10 +1,11 @@
-import { GlassSlider } from "@pavlonekrasov/liquid-glass-web";
+import { GlassSlider } from "@zakisheriff/liquid-glass";
 import { cn } from "./index";
+import { useGlassIntensity } from "./glassIntensity";
 
 /**
- * Wrapper around liquid-glass-web's GlassSlider.
- * GlassSlider uses a fixed 156px internal track width for thumb/loupe math,
- * so we center it cleanly inside its container without overriding track width.
+ * Wrapper around @zakisheriff/liquid-glass's GlassSlider.
+ * The zakisheriff slider sizes to its container; the wrapper keeps it
+ * centred without overriding its track width.
  */
 export function LiquidSlider({
   value,
@@ -16,6 +17,8 @@ export function LiquidSlider({
   disabled = false,
   className,
 }) {
+  const intensity = useGlassIntensity();
+
   return (
     <div
       className={cn(
@@ -26,13 +29,14 @@ export function LiquidSlider({
     >
       <GlassSlider
         value={Number(value)}
-        onValueChange={onValueChange}
+        onChange={onValueChange}
         min={min}
         max={max}
         step={step}
         disabled={disabled}
         aria-label={ariaLabel}
-        optics={{ tintColor: "#10b981" }}
+        tint="#10b981"
+        intensity={intensity}
       />
     </div>
   );
