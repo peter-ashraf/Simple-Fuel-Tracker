@@ -9,7 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { GlassButton } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton } from "./ui/glass";
 import { PageWrapper, Modal, cn } from "./ui";
 import AIInsightsModal from "./AIInsightsModal";
 import ProactiveAlerts from "./ProactiveAlerts";

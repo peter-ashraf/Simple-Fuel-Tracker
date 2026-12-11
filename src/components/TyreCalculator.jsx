@@ -23,7 +23,7 @@ import { useFuel } from '../hooks/useFuelContext';
 import { compareTyreSizes, validateTyreDimensions, commonTyreSizes, formatTyreSize } from '../utils/tyreCalculator';
 import TyreComparisonHistory from './TyreComparisonHistory';
 import { useTranslation } from 'react-i18next';
-import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton } from "./ui/glass";
 import { useUIStyle } from '../hooks/useUIStyle';
 import { getChromePortalTarget } from '../hooks/useLiquidStage';
 

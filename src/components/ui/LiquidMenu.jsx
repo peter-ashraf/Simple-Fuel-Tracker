@@ -1,13 +1,9 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "@phosphor-icons/react";
-import {
-  GlassSurface,
-  notifyBackdropMirrorsDirty,
-} from "@pavlonekrasov/liquid-glass-web";
+import { GlassSurface } from "./glass";
 import {
   getChromePortalTarget,
-  useIsDark,
   useLiquidStage,
 } from "../../hooks/useLiquidStage";
 import { cn } from "./index";
@@ -67,8 +63,7 @@ export function LiquidMenu({
   className,
 }) {
   const menuId = useId();
-  const isDark = useIsDark();
-  const { tier, bumpLayoutVersion } = useLiquidStage();
+  const { bumpLayoutVersion } = useLiquidStage();
   const triggerWrapRef = useRef(null);
   const panelRef = useRef(null);
   const listRef = useRef(null);
@@ -238,10 +233,8 @@ export function LiquidMenu({
     if (!effectiveOpen) return undefined;
 
     acquireMenuScrollLock(menuId);
-    notifyBackdropMirrorsDirty();
     bumpLayoutVersion();
     const raf = requestAnimationFrame(() => {
-      notifyBackdropMirrorsDirty();
       const selectedIdx = itemsRef.current.findIndex((it) => it.selected);
       if (activeIdxRef.current === null && selectedIdx >= 0) {
         paintPill(selectedIdx, true);
@@ -511,24 +504,11 @@ export function LiquidMenu({
     setActiveHighlight(null, true);
   };
 
-  const surfaceOptics = useMemo(
-    () =>
-      isDark
-        ? { tintColor: "#0b1320", bodyOpacity: 0.62 }
-        : { tintColor: "#f8fafc", bodyOpacity: 0.68 },
-    [isDark],
-  );
-
   const portalTarget = getChromePortalTarget();
-  const isTier0 = tier === "html-in-canvas";
-  // Pre-mount on Tier 1/2/frost so PNG light/body/displacement masks are baked
-  // before the user ever taps. On Tier 0 (WebGL HIC), only mount when open so
-  // closed menus never consume MAX_HIC_SURFACES slots.
+  // The panel is always mounted (hidden while closed) so its glass is baked
+  // before the user ever taps — same behaviour as the old Tier 1/2 path.
   const shouldMountPanel =
-    Boolean(portalTarget) &&
-    !disabled &&
-    items.length > 0 &&
-    (isTier0 ? effectiveOpen : true);
+    Boolean(portalTarget) && !disabled && items.length > 0;
 
   const triggerProps = {
     "aria-haspopup": "menu",
@@ -586,11 +566,6 @@ export function LiquidMenu({
             >
               <GlassSurface
                 radius={22}
-                frost={12}
-                refraction={0.78}
-                applyScrim
-                interactive={false}
-                optics={surfaceOptics}
                 className="w-full p-1.5 shadow-2xl overflow-hidden"
               >
                 <div
