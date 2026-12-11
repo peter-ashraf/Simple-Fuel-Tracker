@@ -10,7 +10,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassSurface } from "./ui/glass";
 import { useFuel } from "../hooks/useFuelContext";
 import { useUIStyle } from "../hooks/useUIStyle";
 import { getChromePortalTarget } from "../hooks/useLiquidStage";

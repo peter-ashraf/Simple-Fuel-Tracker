@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { MapPin, NavigationArrow, CircleNotch, WarningCircle, X, ArrowSquareOut, ArrowsClockwise, CaretDown } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GlassButton } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton } from "./ui/glass";
 import { LiquidSheet, cn } from '../components/ui';
 import { gasStationService } from '../services/gasStationService';
 import { useUIStyle } from '../hooks/useUIStyle';

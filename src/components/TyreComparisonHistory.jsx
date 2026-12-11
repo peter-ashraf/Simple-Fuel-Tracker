@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Tire, Clock, CaretRight, Trash, Gauge, TrendUp, ArrowCounterClockwise, Check, CheckSquare, Square, X } from '@phosphor-icons/react';
-import { GlassButton, GlassSurface } from '@pavlonekrasov/liquid-glass-web';
+import { GlassButton, GlassSurface } from "./ui/glass";
 import { Card, PageWrapper, ConfirmModal, Modal, cn } from './ui';
 import { useFuel } from '../hooks/useFuelContext';
 import { useUIStyle } from '../hooks/useUIStyle';
