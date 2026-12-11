@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import { GlassButton, GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassSurface } from "./ui/glass";
 import { getChromePortalTarget } from "../hooks/useLiquidStage";
 import {
   Wrench,

@@ -1,7 +1,7 @@
 import { createElement, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { GlassSurface } from "@pavlonekrasov/liquid-glass-web";
+import { GlassSurface } from "./ui/glass";
 import { useFuel } from "../hooks/useFuelContext";
 import { useTheme } from "../hooks/useTheme";
 import { Card, Input, Label, cn, Modal, ConfirmModal, LiquidSheet, LiquidSwitch, LiquidSegmentedControl } from "./ui";
