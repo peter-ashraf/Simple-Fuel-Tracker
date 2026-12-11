@@ -10,7 +10,7 @@ import {
   preparePredictiveData,
 } from "../utils/aiDataPrep";
 import { useTranslation } from "react-i18next";
-import { GlassButton, GlassOrb } from "@pavlonekrasov/liquid-glass-web";
+import { GlassButton, GlassOrb } from "./ui/glass";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useUIStyle } from "../hooks/useUIStyle";
 import { getChromePortalTarget } from "../hooks/useLiquidStage";
